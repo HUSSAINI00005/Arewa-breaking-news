@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Arewa Breaking News</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#222}
+header{background:#b80000;color:white;padding:18px;text-align:center}
+.container{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #ddd}
+h2{color:#b80000}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccc;border-radius:5px;font-size:16px}
+button{background:#b80000;color:white;border:0;padding:12px 18px;border-radius:5px;cursor:pointer}
+button:hover{background:#800000}
+.hidden{display:none}
+.news-item{border-bottom:1px solid #ddd;padding:12px 0}
+.logout{background:#333}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AREWA BREAKING NEWS</h1>
+<p>Administrator Dashboard</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="loginBox">
+<h2>Admin Login</h2>
+<form id="loginForm">
+<label>Username</label>
+<input id="username" required>
+<label>Password</label>
+<input id="password" type="password" required>
+<button type="submit">Login</button>
+</form>
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="card">
+<h2>Publish News</h2>
+<form id="newsForm">
+<label>News Headline</label>
+<input id="title" required>
+
+<label>Category</label>
+<select id="category">
+<option>Breaking News</option>
+<option>Politics</option>
+<option>Education</option>
+<option>Sports</option>
+<option>Business</option>
+<option>Technology</option>
+<option>Entertainment</option>
+</select>
+
+<label>News Image URL (optional)</label>
+<input id="image" type="url" placeholder="https://">
+
+<label>News Content</label>
+<textarea id="content" rows="8" required></textarea>
+
+<button type="submit">Publish News</button>
+</form>
+<p id="publishMessage"></p>
+</div>
+
+<div class="card">
+<h2>Published News</h2>
+<div id="newsList">Loading news...</div>
+</div>
+
+<button class="logout" id="logoutButton">Logout</button>
+</div>
+</div>
+
+<script>
+const loginBox=document.getElementById('loginBox');
+const dashboard=document.getElementById('dashboard');
+const loginMessage=document.getElementById('loginMessage');
+const publishMessage=document.getElementById('publishMessage');
+
+async function checkLogin(){
+ try{
+  const response=await fetch('/api/admin/me',{credentials:'same-origin'});
+  const data=await response.json();
+  if(data.authenticated){
+   loginBox.classList.add('hidden');
+   dashboard.classList.remove('hidden');
+   loadNews();
+  }
+ }catch(error){}
+}
+
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ loginMessage.textContent='Checking login...';
+ try{
+  const response=await fetch('/api/admin/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   credentials:'same-origin',
+   body:JSON.stringify({
+    username:document.getElementById('username').value,
+    password:document.getElementById('password').value
+   })
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Login failed');
+  loginMessage.textContent='Login successful';
+  checkLogin();
+ }catch(error){
+  loginMessage.textContent=error.message;
+ }
+});
+
+document.getElementById('newsForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ publishMessage.textContent='Publishing...';
+ try{
+  const response=await fetch('/api/news',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   credentials:'same-origin',
+   body:JSON.stringify({
+    title:document.getElementById('title').value,
+    category:document.getElementById('category').value,
+    image:document.getElementById('image').value,
+    content:document.getElementById('content').value
+   })
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not publish');
+  publishMessage.textContent='News published successfully!';
+  e.target.reset();
+  loadNews();
+ }catch(error){
+  publishMessage.textContent=error.message;
+ }
+});
+
+async function loadNews(){
+ const list=document.getElementById('newsList');
+ try{
+  const response=await fetch('/api/news');
+  const news=await response.json();
+  list.innerHTML='';
+  if(!news.length){list.textContent='No news published yet.';return;}
+  news.forEach(item=>{
+   const div=document.createElement('div');
+   div.className='news-item';
+   const heading=document.createElement('strong');
+   heading.textContent=item.title;
+   const category=document.createElement('p');
+   category.textContent=item.category||'News';
+   const button=document.createElement('button');
+   button.textContent='Delete';
+   button.addEventListener('click',()=>deleteNews(item.id));
+   div.append(heading,category,button);
+   list.appendChild(div);
+  });
+ }catch(error){list.textContent='Could not load news.';}
+}
+
+async function deleteNews(id){
+ if(!confirm('Delete this news?'))return;
+ const response=await fetch('/api/news/'+encodeURIComponent(id),{
+  method:'DELETE',credentials:'same-origin'
+ });
+ if(response.ok)loadNews();
+ else alert('Could not delete news.');
+}
+
+document.getElementById('logoutButton').addEventListener('click',async()=>{
+ await fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'});
+ dashboard.classList.add('hidden');
+ loginBox.classList.remove('hidden');
+});
+
+checkLogin();
+</script>
+</body>
+</html>
