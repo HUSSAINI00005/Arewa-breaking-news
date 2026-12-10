@@ -1,10 +1,12 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#c90018">
 <meta name="description" content="AREWA BREAKING NEWS - Latest news from Nigeria and around the world.">
 <title>AREWA BREAKING NEWS</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#171717}
@@ -20,97 +22,151 @@ h2{border-left:5px solid #c90018;padding-left:10px}
 .categories{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
 .categories button{background:#111;color:white;border:0;padding:10px 15px;border-radius:5px;white-space:nowrap}
 .card{background:white;margin:14px 0;padding:16px;border-radius:8px;box-shadow:0 2px 6px #ddd}
-.card h3{margin-top:0;color:#c90018}
-.card p{line-height:1.6}
+.card h3{margin-top:10px;color:#c90018}
+.card p{line-height:1.6;white-space:pre-wrap}
+.card img{width:100%;max-height:350px;object-fit:cover;border-radius:7px}
 .date{font-size:12px;color:#777}
+.status{padding:12px;background:white;border-radius:6px;margin:12px 0}
 footer{background:#111;color:white;text-align:center;padding:25px;margin-top:35px}
-.admin{background:#fff;padding:16px;border-radius:8px;margin-top:30px}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:5px}
-textarea{height:100px}
-.publish{background:#c90018;color:white;border:0;padding:12px 20px;border-radius:5px}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>AREWA BREAKING NEWS</h1>
 <p>Your Trusted Source for Latest News</p>
-</header><nav>
-<a href="#">Home</a>
-<a href="#politics">Politics</a>
-<a href="#sports">Sports</a>
-<a href="#education">Education</a>
-<a href="#technology">Technology</a>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="#news">Latest News</a>
 <a href="#about">About</a>
-</nav><div class="breaking">BREAKING NEWS: Stay informed with the latest updates.</div><main class="container">
-<h2>Latest News | Sabbin Labarai</h2><input class="search" id="search" placeholder="Search news / Neman labarai..." oninput="showNews()"><div class="categories">
-<button onclick="filterNews('All')">All</button>
-<button onclick="filterNews('Politics')">Politics</button>
-<button onclick="filterNews('Sports')">Sports</button>
-<button onclick="filterNews('Education')">Education</button>
-<button onclick="filterNews('Technology')">Technology</button>
-</div><div id="newsList"></div><section class="admin">
-<h2>Admin - Publish News</h2>
-<p>Wannan demo ne na farko. Za a haɗa shi da tsarin admin mai tsaro a mataki na gaba.</p>
-<input id="title" placeholder="News title">
-<select id="category">
-<option>Politics</option>
-<option>Sports</option>
-<option>Education</option>
-<option>Technology</option>
-<option>General</option>
-</select>
-<textarea id="content" placeholder="Write your news here..."></textarea>
-<button class="publish" onclick="publishNews()">Publish News</button>
-</section><section id="about">
+</nav>
+
+<div class="breaking">
+BREAKING NEWS: Stay informed with the latest updates.
+</div>
+
+<main class="container">
+
+<h2 id="news">Latest News | Sabbin Labarai</h2>
+
+<input class="search" id="search"
+placeholder="Search news / Neman labarai...">
+
+<div class="categories">
+<button data-category="All">All</button>
+<button data-category="Politics">Politics</button>
+<button data-category="Sports">Sports</button>
+<button data-category="Education">Education</button>
+<button data-category="Technology">Technology</button>
+<button data-category="Business">Business</button>
+<button data-category="Entertainment">Entertainment</button>
+</div>
+
+<div id="newsList">
+<div class="status">Loading latest news...</div>
+</div>
+
+<section id="about">
 <h2>About Us</h2>
 <p>AREWA BREAKING NEWS is a digital news platform sharing news, information and updates from Northern Nigeria, Nigeria and around the world.</p>
 </section>
-</main><footer>
+
+</main>
+
+<footer>
 <h3>AREWA BREAKING NEWS</h3>
 <p>Accurate News. Trusted Information.</p>
 <p>© 2026 AREWA BREAKING NEWS</p>
-</footer><script>
-let news = JSON.parse(localStorage.getItem('arewaNews') || '[]');
-let currentFilter = 'All';
+</footer>
+
+<script>
+let news = [];
+let currentFilter = "All";
+
+const list = document.getElementById("newsList");
+const search = document.getElementById("search");
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
 
 function showNews(){
-const search = document.getElementById('search').value.toLowerCase();
-const list = document.getElementById('newsList');
-const filtered = news.filter(item =>
-(currentFilter === 'All' || item.category === currentFilter) &&
-(item.title.toLowerCase().includes(search) || item.content.toLowerCase().includes(search))
-);
-list.innerHTML = filtered.length ? filtered.map(item => `
-<div class="card">
-<div class="date">${item.category} | ${item.date}</div>
-<h3>${escapeHTML(item.title)}</h3>
-<p>${escapeHTML(item.content)}</p>
-</div>`).join('') : '<p>No news published yet. Za a saka labarai nan.</p>';
+ const term = search.value.toLowerCase();
+
+ const filtered = news.filter(item => {
+  const category = item.category || "General";
+  const title = item.title || "";
+  const content = item.content || "";
+
+  return (
+   (currentFilter === "All" || category.toLowerCase() === currentFilter.toLowerCase()) &&
+   (title.toLowerCase().includes(term) || content.toLowerCase().includes(term))
+  );
+ });
+
+ if(!filtered.length){
+  list.innerHTML = '<div class="status">No news published yet. Za a saka labarai nan.</div>';
+  return;
+ }
+
+ list.innerHTML = filtered.map(item => {
+  const image = item.image_url
+   ? `<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.title)}" onerror="this.style.display='none'">`
+   : "";
+
+  const date = item.created_at
+   ? new Date(item.created_at).toLocaleString()
+   : "";
+
+  return `
+   <article class="card">
+    <div class="date">${escapeHTML(item.category || "General")} | ${escapeHTML(date)}</div>
+    ${image}
+    <h3>${escapeHTML(item.title)}</h3>
+    <p>${escapeHTML(item.content)}</p>
+   </article>
+  `;
+ }).join("");
 }
 
-function escapeHTML(text){
-return text.replace(/[&<>"']/g, c => ({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+async function loadNews(){
+ list.innerHTML = '<div class="status">Loading latest news...</div>';
+
+ try{
+  const response = await fetch("/api/news");
+
+  if(!response.ok){
+   throw new Error("Unable to load news");
+  }
+
+  news = await response.json();
+  showNews();
+
+ }catch(error){
+  list.innerHTML = '<div class="status">Unable to load news right now. Please refresh the page.</div>';
+ }
 }
 
-function filterNews(category){
-currentFilter = category;
-showNews();
-}
+search.addEventListener("input",showNews);
 
-function publishNews(){
-const title = document.getElementById('title').value.trim();
-const content = document.getElementById('content').value.trim();
-const category = document.getElementById('category').value;
-if(!title || !content){alert('Please enter a title and news content.');return;}
-news.unshift({title,content,category,date:new Date().toLocaleString()});
-localStorage.setItem('arewaNews',JSON.stringify(news));
-document.getElementById('title').value='';
-document.getElementById('content').value='';
-showNews();
-alert('News published on this browser!');
-}
-showNews();
-</script></body>
+document.querySelectorAll("[data-category]").forEach(button => {
+ button.addEventListener("click",() => {
+  currentFilter = button.dataset.category;
+  showNews();
+ });
+});
+
+loadNews();
+</script>
+
+</body>
   </html>
