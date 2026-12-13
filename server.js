@@ -480,4 +480,125 @@ app.post("/api/news", requireAdmin, async (req, res) => {
          summary,
          content,
          category,
-         media
+         media_url,
+media_type
+       )
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *
+      `,
+      [
+        title,
+        summary || null,
+        content,
+        category || null,
+        media_url || null,
+        media_type || null
+      ]
+    );
+
+    const newsId = result.rows[0].id;
+
+    for (const item of mediaItems) {
+      await client.query(
+        `INSERT INTO news_media
+         (news_id, media_url, media_type, position)
+         VALUES ($1, $2, $3, $4)`,
+        [
+          newsId,
+          item.media_url,
+          item.media_type,
+          item.position
+        ]
+      );
+    }
+
+    await client.query("COMMIT");
+
+    res.status(201).json({
+      success: true,
+      message: "News published successfully",
+      news: result.rows[0]
+    });
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    console.error("Publish news error:", error);
+
+    res.status(500).json({
+      error: "Unable to publish news"
+    });
+
+  } finally {
+    client.release();
+  }
+});
+
+// DELETE NEWS
+
+app.delete("/api/news/:id", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "DELETE FROM news WHERE id = $1 RETURNING id",
+      [req.params.id]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({
+        error: "News not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "News deleted successfully"
+    });
+
+  } catch (error) {
+    console.error("Delete news error:", error);
+
+    res.status(500).json({
+      error: "Unable to delete news"
+    });
+  }
+});
+
+// STATIC WEBSITE FILES
+
+app.use(express.static(__dirname));
+
+// MULTER ERROR HANDLER
+
+app.use((error, req, res, next) => {
+  console.error("Server error:", error);
+
+  if (error instanceof multer.MulterError) {
+    return res.status(400).json({
+      error: "File upload error: " + error.message
+    });
+  }
+
+  res.status(500).json({
+    error: "Internal server error"
+  });
+});
+
+// START SERVER
+
+async function startServer() {
+  try {
+    await setupDatabase();
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(
+        `Arewa Breaking News running on port ${PORT}`
+      );
+    });
+
+  } catch (error) {
+    console.error("SERVER STARTUP FAILED:", error);
+    process.exit(1);
+  }
+}
+
+startServer();
