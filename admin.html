@@ -1,8 +1,10 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | Arewa Breaking News</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#222}
@@ -16,30 +18,48 @@ button:disabled{opacity:.6}
 .hidden{display:none}
 .news-item{border-bottom:1px solid #ddd;padding:12px 0}
 .logout{background:#333}
-#preview{width:100%;max-height:350px;object-fit:contain;margin:10px 0;border-radius:8px}
+#preview,#videoPreview{width:100%;max-height:350px;object-fit:contain;margin:10px 0;border-radius:8px}
 .message{padding:10px;background:#f5f5f5;margin-top:10px}
 </style>
 </head>
-<body><header>
+
+<body>
+
+<header>
 <h1>AREWA BREAKING NEWS</h1>
 <p>Administrator Dashboard</p>
-</header><div class="container"><div class="card" id="loginBox">
+</header>
+
+<div class="container">
+
+<div class="card" id="loginBox">
 <h2>Admin Login</h2>
+
 <form id="loginForm">
 <label>Username</label>
 <input id="username" required>
+
 <label>Password</label>
 <input id="password" type="password" required>
+
 <button type="submit">Login</button>
 </form>
+
 <p id="loginMessage"></p>
-</div><div id="dashboard" class="hidden"><div class="card">
-<h2>Publish News</h2><form id="newsForm"><label>News Headline</label>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Publish News</h2>
+
+<form id="newsForm">
+
+<label>News Headline</label>
 <input id="title" required placeholder="Enter news headline">
 
 <label>Category</label>
 <select id="category">
-
 <option>Breaking News</option>
 <option>Politics</option>
 <option>Education</option>
@@ -47,38 +67,65 @@ button:disabled{opacity:.6}
 <option>Business</option>
 <option>Technology</option>
 <option>Entertainment</option>
-</select><label>Short Description</label>
+</select>
 
-<textarea id="summary" rows="3" placeholder="Short news description"></textarea><label>Choose Image or Video</label>
-<input id="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+<label>Short Description</label>
+<textarea id="summary" rows="3"
+placeholder="Short news description"></textarea>
+
+<label>Choose Image or Video</label>
+<input id="media" type="file"
+accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
 
 <div id="previewBox" class="hidden">
 <p>Media Preview</p>
 <img id="preview" class="hidden" alt="Image preview">
-<video id="videoPreview" class="hidden" controls style="width:100%;max-height:350px"></video>
-</div><label>Full News Content</label>
+<video id="videoPreview" class="hidden" controls playsinline></video>
+</div>
 
-<textarea id="content" rows="8" required placeholder="Write the complete news here"></textarea><button type="submit" id="publishButton">Upload and Publish News</button>
+<label>Full News Content</label>
+<textarea id="content" rows="8" required
+placeholder="Write the complete news here"></textarea>
 
-</form><p id="publishMessage" class="message"></p>
-</div><div class="card">
+<button type="submit" id="publishButton">
+Upload and Publish News
+</button>
+
+</form>
+
+<p id="publishMessage" class="message"></p>
+</div>
+
+<div class="card">
 <h2>Published News</h2>
 <div id="newsList">Loading news...</div>
-</div><button class="logout" id="logoutButton">Logout</button>
+</div>
+
+<button class="logout" id="logoutButton">Logout</button>
 
 </div>
-</div><script>
-const loginBox=document.getElementById('loginBox');
-const dashboard=document.getElementById('dashboard');
-const loginMessage=document.getElementById('loginMessage');
-const publishMessage=document.getElementById('publishMessage');
-const mediaInput=document.getElementById('media');
-let previewURL=null;
+</div>
+
+<script>
+
+const CLOUD_NAME = 'cprjlmcl';
+const UPLOAD_PRESET = 'arewa-news-upload';
+
+const loginBox = document.getElementById('loginBox');
+const dashboard = document.getElementById('dashboard');
+const loginMessage = document.getElementById('loginMessage');
+const publishMessage = document.getElementById('publishMessage');
+const mediaInput = document.getElementById('media');
+
+let previewURL = null;
 
 async function checkLogin(){
  try{
-  const response=await fetch('/api/admin/me',{credentials:'same-origin'});
-  const data=await response.json();
+  const response = await fetch('/api/admin/me',{
+   credentials:'same-origin'
+  });
+
+  const data = await response.json();
 
   if(data.authenticated){
    loginBox.classList.add('hidden');
@@ -90,6 +137,7 @@ async function checkLogin(){
 
 document.getElementById('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
+
  loginMessage.textContent='Checking login...';
 
  try{
@@ -104,10 +152,14 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
   });
 
   const data=await response.json();
-  if(!response.ok)throw new Error(data.message||data.error||'Login failed');
+
+  if(!response.ok){
+   throw new Error(data.message||'Login failed');
+  }
 
   loginMessage.textContent='Login successful';
   checkLogin();
+
  }catch(error){
   loginMessage.textContent=error.message;
  }
@@ -115,11 +167,14 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
 
 mediaInput.addEventListener('change',()=>{
  const file=mediaInput.files[0];
+
  const image=document.getElementById('preview');
  const video=document.getElementById('videoPreview');
  const box=document.getElementById('previewBox');
 
- if(previewURL)URL.revokeObjectURL(previewURL);
+ if(previewURL){
+  URL.revokeObjectURL(previewURL);
+ }
 
  image.classList.add('hidden');
  video.classList.add('hidden');
@@ -146,30 +201,43 @@ document.getElementById('newsForm').addEventListener('submit',async e=>{
  button.disabled=true;
 
  try{
+
   let media_url=null;
   let media_type=null;
+
   const file=mediaInput.files[0];
 
   if(file){
+
    publishMessage.textContent='Uploading media...';
 
-   const formData=new FormData();
-   formData.append('media',file);
+   const resourceType=file.type.startsWith('video/')
+    ? 'video'
+    : 'image';
 
-   const uploadResponse=await fetch('/api/admin/upload',{
-    method:'POST',
-    credentials:'same-origin',
-    body:formData
-   });
+   const formData=new FormData();
+
+   formData.append('file',file);
+   formData.append('upload_preset',UPLOAD_PRESET);
+
+   const uploadResponse=await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`,
+    {
+     method:'POST',
+     body:formData
+    }
+   );
 
    const uploadData=await uploadResponse.json();
 
    if(!uploadResponse.ok){
-    throw new Error(uploadData.error||'Media upload failed');
+    throw new Error(
+     uploadData.error?.message||'Media upload failed'
+    );
    }
 
-   media_url=uploadData.media_url;
-   media_type=uploadData.media_type;
+   media_url=uploadData.secure_url;
+   media_type=resourceType;
   }
 
   publishMessage.textContent='Publishing news...';
@@ -195,28 +263,38 @@ document.getElementById('newsForm').addEventListener('submit',async e=>{
   }
 
   publishMessage.textContent='News published successfully!';
+
   e.target.reset();
 
   document.getElementById('previewBox').classList.add('hidden');
   document.getElementById('preview').classList.add('hidden');
   document.getElementById('videoPreview').classList.add('hidden');
 
-  if(previewURL)URL.revokeObjectURL(previewURL);
+  if(previewURL){
+   URL.revokeObjectURL(previewURL);
+  }
+
   previewURL=null;
 
   loadNews();
 
  }catch(error){
+
   publishMessage.textContent=error.message;
+
  }finally{
+
   button.disabled=false;
+
  }
 });
 
 async function loadNews(){
+
  const list=document.getElementById('newsList');
 
  try{
+
   const response=await fetch('/api/news');
   const news=await response.json();
 
@@ -228,6 +306,7 @@ async function loadNews(){
   }
 
   news.forEach(item=>{
+
    const div=document.createElement('div');
    div.className='news-item';
 
@@ -239,18 +318,25 @@ async function loadNews(){
 
    const button=document.createElement('button');
    button.textContent='Delete';
-   button.addEventListener('click',()=>deleteNews(item.id));
+
+   button.addEventListener('click',()=>{
+    deleteNews(item.id);
+   });
 
    div.append(heading,category,button);
    list.appendChild(div);
+
   });
 
  }catch(error){
+
   list.textContent='Could not load news.';
+
  }
 }
 
 async function deleteNews(id){
+
  if(!confirm('Delete this news?'))return;
 
  const response=await fetch('/api/news/'+encodeURIComponent(id),{
@@ -258,11 +344,15 @@ async function deleteNews(id){
   credentials:'same-origin'
  });
 
- if(response.ok)loadNews();
- else alert('Could not delete news.');
+ if(response.ok){
+  loadNews();
+ }else{
+  alert('Could not delete news.');
+ }
 }
 
 document.getElementById('logoutButton').addEventListener('click',async()=>{
+
  await fetch('/api/admin/logout',{
   method:'POST',
   credentials:'same-origin'
@@ -270,8 +360,12 @@ document.getElementById('logoutButton').addEventListener('click',async()=>{
 
  dashboard.classList.add('hidden');
  loginBox.classList.remove('hidden');
+
 });
 
 checkLogin();
-</script></body>
-                                                                      </html>
+
+</script>
+
+</body>
+ </html>
