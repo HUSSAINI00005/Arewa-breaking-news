@@ -338,7 +338,12 @@ app.post(
       });
 
     } catch (error) {
-      console.error("Upload error:", error);
+      console.error("UPLOAD ERROR DETAILS:", {
+  message: error.message,
+  http_code: error.http_code,
+  name: error.name,
+  cloudinary_error: error.error
+});
 
       res.status(500).json({
         error: "Media upload failed"
