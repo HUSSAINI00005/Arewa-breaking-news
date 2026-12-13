@@ -12,10 +12,15 @@ require("dotenv").config();
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-if (!process.env.DATABASE_URL ||
-    !process.env.ADMIN_USERNAME ||
-    !process.env.ADMIN_PASSWORD ||
-    !process.env.SESSION_SECRET) {
+if (
+  !process.env.DATABASE_URL ||
+  !process.env.ADMIN_USERNAME ||
+  !process.env.ADMIN_PASSWORD ||
+  !process.env.SESSION_SECRET ||
+  !process.env.CLOUDINARY_CLOUD_NAME ||
+  !process.env.CLOUDINARY_API_KEY ||
+  !process.env.CLOUDINARY_API_SECRET
+) {
   throw new Error("Required environment variables are missing");
 }
 
@@ -23,7 +28,7 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL.includes("localhost")
     ? false
-    : { rejectUnauthorized: false },
+    : { rejectUnauthorized: false }
 });
 
 cloudinary.config({
@@ -57,15 +62,24 @@ app.use(session({
 
 function requireAdmin(req, res, next) {
   if (!req.session.adminId) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({
+      error: "Unauthorized"
+    });
   }
+
   next();
 }
 
-// MEDIA UPLOAD SETTINGS
+// FILE UPLOAD SETTINGS
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 50 * 1024 * 1024 },
+
+  limits: {
+    fileSize: 50 * 1024 * 1024,
+    files: 2
+  },
+
   fileFilter: (req, file, cb) => {
     const allowed = [
       "image/jpeg",
@@ -80,10 +94,12 @@ const upload = multer({
     if (allowed.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error("Only supported image and video files are allowed"));
+      cb(new Error("Unsupported media file"));
     }
   }
 });
+
+// CLOUDINARY UPLOAD
 
 function uploadToCloudinary(file) {
   return new Promise((resolve, reject) => {
@@ -96,8 +112,12 @@ function uploadToCloudinary(file) {
         folder: "arewa-breaking-news",
         resource_type: resourceType
       },
+
       (error, result) => {
-        if (error) return reject(error);
+        if (error) {
+          return reject(error);
+        }
+
         resolve({
           url: result.secure_url,
           type: resourceType
@@ -110,7 +130,9 @@ function uploadToCloudinary(file) {
 }
 
 // DATABASE SETUP
+
 async function setupDatabase() {
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS admins (
       id SERIAL PRIMARY KEY,
@@ -130,12 +152,32 @@ async function setupDatabase() {
     )
   `);
 
-  // Add new columns without deleting existing news
   await pool.query(`
     ALTER TABLE news
     ADD COLUMN IF NOT EXISTS summary TEXT,
     ADD COLUMN IF NOT EXISTS media_url TEXT,
     ADD COLUMN IF NOT EXISTS media_type VARCHAR(20)
+  `);
+
+  // Additional media table.
+  // Existing news records will not be deleted.
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS news_media (
+      id SERIAL PRIMARY KEY,
+
+      news_id INTEGER NOT NULL
+        REFERENCES news(id)
+        ON DELETE CASCADE,
+
+      media_url TEXT NOT NULL,
+
+      media_type VARCHAR(20) NOT NULL,
+
+      position VARCHAR(20) NOT NULL,
+
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
   `);
 
   const username = process.env.ADMIN_USERNAME;
@@ -148,8 +190,11 @@ async function setupDatabase() {
 
   if (!existing.rows.length) {
     const hash = await bcrypt.hash(password, 12);
+
     await pool.query(
-      "INSERT INTO admins (username, password_hash) VALUES ($1, $2)",
+      `INSERT INTO admins
+       (username, password_hash)
+       VALUES ($1, $2)`,
       [username, hash]
     );
   }
@@ -157,12 +202,17 @@ async function setupDatabase() {
   console.log("Database setup completed");
 }
 
-// HEALTH
+// HEALTH CHECK
+
 app.get("/health", (req, res) => {
-  res.json({ status: "OK", app: "Arewa Breaking News" });
+  res.json({
+    status: "OK",
+    app: "Arewa Breaking News"
+  });
 });
 
-// LOGIN
+// ADMIN LOGIN
+
 app.post("/api/admin/login", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -172,101 +222,227 @@ app.post("/api/admin/login", async (req, res) => {
       [username]
     );
 
-    if (!result.rows.length ||
-        !(await bcrypt.compare(password, result.rows[0].password_hash))) {
+    if (
+      !result.rows.length ||
+      !(await bcrypt.compare(
+        password,
+        result.rows[0].password_hash
+      ))
+    ) {
       return res.status(401).json({
         success: false,
         message: "Invalid login details"
       });
     }
 
-    req.session.adminId = result.rows[0].id;
-    res.json({ success: true, message: "Login successful" });
+    req.session.regenerate((error) => {
+      if (error) {
+        return res.status(500).json({
+          error: "Session creation failed"
+        });
+      }
+
+      req.session.adminId = result.rows[0].id;
+
+      req.session.save((saveError) => {
+        if (saveError) {
+          return res.status(500).json({
+            error: "Login session failed"
+          });
+        }
+
+        res.json({
+          success: true,
+          message: "Login successful"
+        });
+      });
+    });
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Login failed" });
+    console.error("Login error:", error);
+
+    res.status(500).json({
+      error: "Login failed"
+    });
   }
 });
 
-// CHECK SESSION
-app.get("/api/admin/me", (req, res) => {
-  res.json({ authenticated: !!req.session.adminId });
-});
+// CHECK ADMIN SESSION
 
-// LOGOUT
-app.post("/api/admin/logout", (req, res) => {
-  req.session.destroy(() => {
-    res.json({ success: true });
+app.get("/api/admin/me", (req, res) => {
+  res.json({
+    authenticated: !!req.session.adminId
   });
 });
 
-// UPLOAD IMAGE OR VIDEO
+// ADMIN LOGOUT
+
+app.post("/api/admin/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("connect.sid");
+
+    res.json({
+      success: true
+    });
+  });
+});
+
+// SECURE MEDIA UPLOAD
+
 app.post(
   "/api/admin/upload",
   requireAdmin,
-  upload.single("media"),
+
+  upload.fields([
+    { name: "topMedia", maxCount: 1 },
+    { name: "middleMedia", maxCount: 1 }
+  ]),
+
   async (req, res) => {
     try {
-      if (!req.file) {
-        return res.status(400).json({ error: "Choose an image or video" });
+
+      const topFile = req.files?.topMedia?.[0];
+      const middleFile = req.files?.middleMedia?.[0];
+
+      if (!topFile && !middleFile) {
+        return res.status(400).json({
+          error: "Choose at least one media file"
+        });
       }
 
-      const result = await uploadToCloudinary(req.file);
+      const media = [];
+
+      if (topFile) {
+        const result = await uploadToCloudinary(topFile);
+
+        media.push({
+          position: "top",
+          media_url: result.url,
+          media_type: result.type
+        });
+      }
+
+      if (middleFile) {
+        const result = await uploadToCloudinary(middleFile);
+
+        media.push({
+          position: "middle",
+          media_url: result.url,
+          media_type: result.type
+        });
+      }
 
       res.json({
         success: true,
-        media_url: result.url,
-        media_type: result.type
+        media
       });
+
     } catch (error) {
       console.error("Upload error:", error);
-      res.status(500).json({ error: "Media upload failed" });
+
+      res.status(500).json({
+        error: "Media upload failed"
+      });
     }
   }
 );
 
 // GET ALL NEWS
+
 app.get("/api/news", async (req, res) => {
   try {
-    const result = await pool.query(
-      "SELECT * FROM news ORDER BY created_at DESC"
-    );
+
+    const result = await pool.query(`
+      SELECT
+        n.*,
+
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'id', m.id,
+                'media_url', m.media_url,
+                'media_type', m.media_type,
+                'position', m.position
+              )
+              ORDER BY m.id
+            )
+            FROM news_media m
+            WHERE m.news_id = n.id
+          ),
+          '[]'::json
+        ) AS media
+
+      FROM news n
+
+      ORDER BY n.created_at DESC
+    `);
+
     res.json(result.rows);
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Unable to load news" });
+    console.error("Get news error:", error);
+
+    res.status(500).json({
+      error: "Unable to load news"
+    });
   }
 });
 
 // GET ONE NEWS
+
 app.get("/api/news/:id", async (req, res) => {
   try {
+
     const result = await pool.query(
       "SELECT * FROM news WHERE id = $1",
       [req.params.id]
     );
 
     if (!result.rows.length) {
-      return res.status(404).json({ error: "News not found" });
+      return res.status(404).json({
+        error: "News not found"
+      });
     }
 
-    res.json(result.rows[0]);
+    const media = await pool.query(
+      `SELECT *
+       FROM news_media
+       WHERE news_id = $1
+       ORDER BY id`,
+      [req.params.id]
+    );
+
+    res.json({
+      ...result.rows[0],
+      media: media.rows
+    });
+
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Server error" });
+
+    res.status(500).json({
+      error: "Server error"
+    });
   }
 });
 
 // PUBLISH NEWS
+
 app.post("/api/news", requireAdmin, async (req, res) => {
+
+  const client = await pool.connect();
+
   try {
+
     const {
       title,
       summary,
       content,
       category,
       media_url,
-      media_type
+      media_type,
+      media
     } = req.body;
 
     if (!title || !content) {
@@ -275,82 +451,33 @@ app.post("/api/news", requireAdmin, async (req, res) => {
       });
     }
 
-    const result = await pool.query(
-      `INSERT INTO news
-       (title, summary, content, category, media_url, media_type, image_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
-      [
-        title,
-        summary || "",
-        content,
-        category || "General",
-        media_url || null,
-        media_type || null,
-        media_type === "image" ? media_url : null
-      ]
-    );
+    const mediaItems = Array.isArray(media) ? media : [];
 
-    res.status(201).json({
-      success: true,
-      news: result.rows[0]
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Unable to publish news" });
-  }
-});
-
-// DELETE NEWS
-app.delete("/api/news/:id", requireAdmin, async (req, res) => {
-  try {
-    const result = await pool.query(
-      "DELETE FROM news WHERE id = $1 RETURNING id",
-      [req.params.id]
-    );
-
-    if (!result.rowCount) {
-      return res.status(404).json({ error: "News not found" });
+    if (mediaItems.length > 2) {
+      return res.status(400).json({
+        error: "Maximum of two media files allowed"
+      });
     }
 
-    res.json({ success: true });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Unable to delete news" });
-  }
-});
+    for (const item of mediaItems) {
+      if (
+        !item.media_url ||
+        !["image", "video"].includes(item.media_type) ||
+        !["top", "middle"].includes(item.position)
+      ) {
+        return res.status(400).json({
+          error: "Invalid media information"
+        });
+      }
+    }
 
-// STATIC WEBSITE
-app.use(express.static(__dirname));
+    await client.query("BEGIN");
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// UPLOAD ERRORS
-app.use((error, req, res, next) => {
-  console.error(error);
-  res.status(400).json({
-    error: error.message || "Request failed"
-  });
-});
-
-app.use((req, res) => {
-  res.status(404).json({ error: "Page not found" });
-});
-
-// START SERVER
-async function startServer() {
-  try {
-    await setupDatabase();
-
-    app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Arewa Breaking News running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("SERVER STARTUP FAILED:", error);
-    process.exit(1);
-  }
-}
-
-startServer();
+    const result = await client.query(
+      `INSERT INTO news
+       (
+         title,
+         summary,
+         content,
+         category,
+         media
