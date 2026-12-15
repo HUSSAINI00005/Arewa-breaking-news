@@ -77,7 +77,7 @@ const upload = multer({
 
   limits: {
     fileSize: 50 * 1024 * 1024,
-    files: 2
+    files: 10
   },
 
   fileFilter: (req, file, cb) => {
@@ -294,17 +294,16 @@ app.post(
   requireAdmin,
 
   upload.fields([
-    { name: "topMedia", maxCount: 1 },
-    { name: "middleMedia", maxCount: 1 }
+    { name: "topMedia", maxCount: 5 },
+    { name: "middleMedia", maxCount: 5 }
   ]),
 
   async (req, res) => {
     try {
+      const topFiles = req.files?.topMedia || [];
+      const middleFiles = req.files?.middleMedia || [];
 
-      const topFile = req.files?.topMedia?.[0];
-      const middleFile = req.files?.middleMedia?.[0];
-
-      if (!topFile && !middleFile) {
+      if (!topFiles.length && !middleFiles.length) {
         return res.status(400).json({
           error: "Choose at least one media file"
         });
@@ -312,8 +311,8 @@ app.post(
 
       const media = [];
 
-      if (topFile) {
-        const result = await uploadToCloudinary(topFile);
+      for (const file of topFiles) {
+        const result = await uploadToCloudinary(file);
 
         media.push({
           position: "top",
@@ -322,8 +321,8 @@ app.post(
         });
       }
 
-      if (middleFile) {
-        const result = await uploadToCloudinary(middleFile);
+      for (const file of middleFiles) {
+        const result = await uploadToCloudinary(file);
 
         media.push({
           position: "middle",
@@ -332,21 +331,21 @@ app.post(
         });
       }
 
-      res.json({
+      return res.json({
         success: true,
         media
       });
 
     } catch (error) {
       console.error("UPLOAD ERROR DETAILS:", {
-  message: error.message,
-  http_code: error.http_code,
-  name: error.name,
-  cloudinary_error: error.error
-});
+        message: error.message,
+        http_code: error.http_code,
+        name: error.name,
+        cloudinary_error: error.error
+      });
 
-      res.status(500).json({
-        error: "Media upload failed"
+      return res.status(500).json({
+        error: error.message || "Media upload failed"
       });
     }
   }
@@ -458,7 +457,7 @@ app.post("/api/news", requireAdmin, async (req, res) => {
 
     const mediaItems = Array.isArray(media) ? media : [];
 
-    if (mediaItems.length > 2) {
+    if (mediaItems.length > 10) {
       return res.status(400).json({
         error: "Maximum of two media files allowed"
       });
