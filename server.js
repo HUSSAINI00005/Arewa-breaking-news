@@ -7,29 +7,47 @@ const helmet = require("helmet");
 const cloudinary = require("cloudinary").v2;
 const multer = require("multer");
 const path = require("path");
+
 require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-if (
-  !process.env.DATABASE_URL ||
-  !process.env.ADMIN_USERNAME ||
-  !process.env.ADMIN_PASSWORD ||
-  !process.env.SESSION_SECRET ||
-  !process.env.CLOUDINARY_CLOUD_NAME ||
-  !process.env.CLOUDINARY_API_KEY ||
-  !process.env.CLOUDINARY_API_SECRET
-) {
-  throw new Error("Required environment variables are missing");
+// =====================================
+// ENVIRONMENT CHECK
+// =====================================
+
+const requiredEnv = [
+  "DATABASE_URL",
+  "ADMIN_USERNAME",
+  "ADMIN_PASSWORD",
+  "SESSION_SECRET",
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET"
+];
+
+for (const key of requiredEnv) {
+  if (!process.env[key]) {
+    throw new Error(`Missing environment variable: ${key}`);
+  }
 }
+
+// =====================================
+// DATABASE CONNECTION
+// =====================================
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+
   ssl: process.env.DATABASE_URL.includes("localhost")
     ? false
     : { rejectUnauthorized: false }
 });
+
+// =====================================
+// CLOUDINARY CONFIGURATION
+// =====================================
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -37,11 +55,25 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
+// =====================================
+// MIDDLEWARE
+// =====================================
+
 app.set("trust proxy", 1);
 
-app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true }));
+app.use(
+  helmet({
+    contentSecurityPolicy: false
+  })
+);
+
+app.use(express.json({
+  limit: "10mb"
+}));
+
+app.use(express.urlencoded({
+  extended: true
+}));
 
 app.use(session({
   store: new PgSession({
@@ -49,9 +81,12 @@ app.use(session({
     tableName: "session",
     createTableIfMissing: true
   }),
+
   secret: process.env.SESSION_SECRET,
+
   resave: false,
   saveUninitialized: false,
+
   cookie: {
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
@@ -60,7 +95,12 @@ app.use(session({
   }
 }));
 
+// =====================================
+// ADMIN AUTHENTICATION
+// =====================================
+
 function requireAdmin(req, res, next) {
+
   if (!req.session.adminId) {
     return res.status(401).json({
       error: "Unauthorized"
@@ -70,9 +110,12 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// FILE UPLOAD SETTINGS
+// =====================================
+// MULTER FILE UPLOAD SETTINGS
+// =====================================
 
 const upload = multer({
+
   storage: multer.memoryStorage(),
 
   limits: {
@@ -81,6 +124,7 @@ const upload = multer({
   },
 
   fileFilter: (req, file, cb) => {
+
     const allowed = [
       "image/jpeg",
       "image/png",
@@ -96,42 +140,64 @@ const upload = multer({
     } else {
       cb(new Error("Unsupported media file"));
     }
+
   }
+
 });
 
-// CLOUDINARY UPLOAD
+// =====================================
+// CLOUDINARY UPLOAD FUNCTION
+// =====================================
 
 function uploadToCloudinary(file) {
+
   return new Promise((resolve, reject) => {
+
     const resourceType = file.mimetype.startsWith("video/")
       ? "video"
       : "image";
 
     const stream = cloudinary.uploader.upload_stream(
+
       {
         folder: "arewa-breaking-news",
         resource_type: resourceType
       },
 
       (error, result) => {
+
         if (error) {
           return reject(error);
+        }
+
+        if (!result || !result.secure_url) {
+          return reject(
+            new Error("Cloudinary returned no media URL")
+          );
         }
 
         resolve({
           url: result.secure_url,
           type: resourceType
         });
+
       }
+
     );
 
     stream.end(file.buffer);
+
   });
+
 }
 
+// =====================================
 // DATABASE SETUP
+// =====================================
 
 async function setupDatabase() {
+
+  // ADMINS TABLE
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS admins (
@@ -140,6 +206,8 @@ async function setupDatabase() {
       password_hash TEXT NOT NULL
     )
   `);
+
+  // NEWS TABLE
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS news (
@@ -152,6 +220,8 @@ async function setupDatabase() {
     )
   `);
 
+  // ADDITIONAL NEWS COLUMNS
+
   await pool.query(`
     ALTER TABLE news
     ADD COLUMN IF NOT EXISTS summary TEXT,
@@ -159,11 +229,11 @@ async function setupDatabase() {
     ADD COLUMN IF NOT EXISTS media_type VARCHAR(20)
   `);
 
-  // Additional media table.
-  // Existing news records will not be deleted.
+  // NEWS MEDIA TABLE
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS news_media (
+
       id SERIAL PRIMARY KEY,
 
       news_id INTEGER NOT NULL
@@ -177,8 +247,18 @@ async function setupDatabase() {
       position VARCHAR(20) NOT NULL,
 
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
     )
   `);
+
+  // ADD DESCRIPTION WITHOUT DELETING OLD DATA
+
+  await pool.query(`
+    ALTER TABLE news_media
+    ADD COLUMN IF NOT EXISTS description TEXT
+  `);
+
+  // CREATE ADMIN IF NOT EXISTS
 
   const username = process.env.ADMIN_USERNAME;
   const password = process.env.ADMIN_PASSWORD;
@@ -189,6 +269,7 @@ async function setupDatabase() {
   );
 
   if (!existing.rows.length) {
+
     const hash = await bcrypt.hash(password, 12);
 
     await pool.query(
@@ -197,25 +278,41 @@ async function setupDatabase() {
        VALUES ($1, $2)`,
       [username, hash]
     );
+
   }
 
   console.log("Database setup completed");
+
 }
 
+// =====================================
 // HEALTH CHECK
+// =====================================
 
 app.get("/health", (req, res) => {
+
   res.json({
     status: "OK",
     app: "Arewa Breaking News"
   });
+
 });
 
+// =====================================
 // ADMIN LOGIN
+// =====================================
 
 app.post("/api/admin/login", async (req, res) => {
+
   try {
+
     const { username, password } = req.body;
+
+    if (!username || !password) {
+      return res.status(400).json({
+        message: "Username and password are required"
+      });
+    }
 
     const result = await pool.query(
       "SELECT * FROM admins WHERE username = $1",
@@ -229,68 +326,101 @@ app.post("/api/admin/login", async (req, res) => {
         result.rows[0].password_hash
       ))
     ) {
+
       return res.status(401).json({
         success: false,
         message: "Invalid login details"
       });
+
     }
 
     req.session.regenerate((error) => {
+
       if (error) {
+
         return res.status(500).json({
           error: "Session creation failed"
         });
+
       }
 
       req.session.adminId = result.rows[0].id;
 
       req.session.save((saveError) => {
+
         if (saveError) {
+
           return res.status(500).json({
             error: "Login session failed"
           });
+
         }
 
         res.json({
           success: true,
           message: "Login successful"
         });
+
       });
+
     });
 
   } catch (error) {
+
     console.error("Login error:", error);
 
     res.status(500).json({
       error: "Login failed"
     });
+
   }
+
 });
 
+// =====================================
 // CHECK ADMIN SESSION
+// =====================================
 
 app.get("/api/admin/me", (req, res) => {
+
   res.json({
     authenticated: !!req.session.adminId
   });
+
 });
 
+// =====================================
 // ADMIN LOGOUT
+// =====================================
 
 app.post("/api/admin/logout", (req, res) => {
-  req.session.destroy(() => {
+
+  req.session.destroy((error) => {
+
+    if (error) {
+      return res.status(500).json({
+        error: "Logout failed"
+      });
+    }
+
     res.clearCookie("connect.sid");
 
     res.json({
       success: true
     });
+
   });
+
 });
 
+// =====================================
 // SECURE MEDIA UPLOAD
+// =====================================
 
 app.post(
+
   "/api/admin/upload",
+
   requireAdmin,
 
   upload.fields([
@@ -299,310 +429,556 @@ app.post(
   ]),
 
   async (req, res) => {
+
     try {
+
       const topFiles = req.files?.topMedia || [];
       const middleFiles = req.files?.middleMedia || [];
 
       if (!topFiles.length && !middleFiles.length) {
+
         return res.status(400).json({
           error: "Choose at least one media file"
         });
+
       }
 
       const media = [];
 
+      // UPLOAD TOP MEDIA
+
       for (const file of topFiles) {
+
         const result = await uploadToCloudinary(file);
 
         media.push({
+
           position: "top",
+
           media_url: result.url,
+
           media_type: result.type
+
         });
+
       }
 
+      // UPLOAD MIDDLE MEDIA
+
       for (const file of middleFiles) {
+
         const result = await uploadToCloudinary(file);
 
         media.push({
+
           position: "middle",
+
           media_url: result.url,
+
           media_type: result.type
+
         });
+
       }
 
       return res.json({
+
         success: true,
+
         media
+
       });
 
     } catch (error) {
+
       console.error("UPLOAD ERROR DETAILS:", {
+
         message: error.message,
+
         http_code: error.http_code,
+
         name: error.name,
+
         cloudinary_error: error.error
+
       });
 
       return res.status(500).json({
+
         error: error.message || "Media upload failed"
+
       });
+
     }
+
   }
+
 );
 
+// =====================================
 // GET ALL NEWS
+// =====================================
 
 app.get("/api/news", async (req, res) => {
+
   try {
 
     const result = await pool.query(`
+
       SELECT
+
         n.*,
 
         COALESCE(
+
           (
+
             SELECT json_agg(
+
               json_build_object(
+
                 'id', m.id,
+
                 'media_url', m.media_url,
+
                 'media_type', m.media_type,
-                'position', m.position
+
+                'position', m.position,
+
+                'description', m.description
+
               )
+
               ORDER BY m.id
+
             )
+
             FROM news_media m
+
             WHERE m.news_id = n.id
+
           ),
+
           '[]'::json
+
         ) AS media
 
       FROM news n
 
       ORDER BY n.created_at DESC
+
     `);
 
     res.json(result.rows);
 
   } catch (error) {
+
     console.error("Get news error:", error);
 
     res.status(500).json({
+
       error: "Unable to load news"
+
     });
+
   }
+
 });
 
+// =====================================
 // GET ONE NEWS
+// =====================================
 
 app.get("/api/news/:id", async (req, res) => {
+
   try {
 
     const result = await pool.query(
+
       "SELECT * FROM news WHERE id = $1",
+
       [req.params.id]
+
     );
 
     if (!result.rows.length) {
+
       return res.status(404).json({
+
         error: "News not found"
+
       });
+
     }
 
     const media = await pool.query(
+
       `SELECT *
        FROM news_media
        WHERE news_id = $1
        ORDER BY id`,
+
       [req.params.id]
+
     );
 
     res.json({
+
       ...result.rows[0],
+
       media: media.rows
+
     });
 
   } catch (error) {
-    console.error(error);
+
+    console.error("Get one news error:", error);
 
     res.status(500).json({
+
       error: "Server error"
+
     });
+
   }
+
 });
 
+// =====================================
 // PUBLISH NEWS
+// =====================================
 
 app.post("/api/news", requireAdmin, async (req, res) => {
 
   const client = await pool.connect();
 
+  let transactionStarted = false;
+
   try {
 
     const {
+
       title,
+
       summary,
+
       content,
+
       category,
+
       media_url,
+
       media_type,
+
       media
+
     } = req.body;
 
     if (!title || !content) {
+
       return res.status(400).json({
+
         error: "Title and content are required"
+
       });
+
     }
 
     const mediaItems = Array.isArray(media) ? media : [];
 
     if (mediaItems.length > 10) {
+
       return res.status(400).json({
-        error: "Maximum of two media files allowed"
+
+        error: "Maximum of ten media files allowed"
+
       });
+
     }
 
+    let topCount = 0;
+    let middleCount = 0;
+
     for (const item of mediaItems) {
+
       if (
         !item.media_url ||
         !["image", "video"].includes(item.media_type) ||
         !["top", "middle"].includes(item.position)
       ) {
+
         return res.status(400).json({
+
           error: "Invalid media information"
+
         });
+
       }
+
+      if (item.position === "top") {
+        topCount++;
+      }
+
+      if (item.position === "middle") {
+        middleCount++;
+      }
+
+    }
+
+    if (topCount > 5 || middleCount > 5) {
+
+      return res.status(400).json({
+
+        error: "Maximum five media files per section"
+
+      });
+
     }
 
     await client.query("BEGIN");
 
+    transactionStarted = true;
+
+    // INSERT NEWS
+
     const result = await client.query(
+
       `INSERT INTO news
+
        (
+
          title,
+
          summary,
+
          content,
+
          category,
+
          media_url,
-media_type
+
+         media_type
+
        )
+
        VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING *
-      `,
+
+       RETURNING *`,
+
       [
+
         title,
+
         summary || null,
+
         content,
+
         category || null,
+
         media_url || null,
+
         media_type || null
+
       ]
+
     );
 
     const newsId = result.rows[0].id;
 
+    // INSERT ALL MEDIA
+
     for (const item of mediaItems) {
+
       await client.query(
+
         `INSERT INTO news_media
-         (news_id, media_url, media_type, position)
-         VALUES ($1, $2, $3, $4)`,
+
+         (
+
+           news_id,
+
+           media_url,
+
+           media_type,
+
+           position,
+
+           description
+
+         )
+
+         VALUES ($1, $2, $3, $4, $5)`,
+
         [
+
           newsId,
+
           item.media_url,
+
           item.media_type,
-          item.position
+
+          item.position,
+
+          item.description || null
+
         ]
+
       );
+
     }
 
     await client.query("COMMIT");
 
+    transactionStarted = false;
+
     res.status(201).json({
+
       success: true,
+
       message: "News published successfully",
+
       news: result.rows[0]
+
     });
 
   } catch (error) {
-    await client.query("ROLLBACK");
+
+    if (transactionStarted) {
+      await client.query("ROLLBACK");
+    }
 
     console.error("Publish news error:", error);
 
     res.status(500).json({
+
       error: "Unable to publish news"
+
     });
 
   } finally {
+
     client.release();
+
   }
+
 });
 
+// =====================================
 // DELETE NEWS
+// =====================================
 
 app.delete("/api/news/:id", requireAdmin, async (req, res) => {
+
   try {
+
     const result = await pool.query(
+
       "DELETE FROM news WHERE id = $1 RETURNING id",
+
       [req.params.id]
+
     );
 
     if (!result.rows.length) {
+
       return res.status(404).json({
+
         error: "News not found"
+
       });
+
     }
 
     res.json({
+
       success: true,
+
       message: "News deleted successfully"
+
     });
 
   } catch (error) {
+
     console.error("Delete news error:", error);
 
     res.status(500).json({
+
       error: "Unable to delete news"
+
     });
+
   }
+
 });
 
+// =====================================
 // STATIC WEBSITE FILES
+// =====================================
 
 app.use(express.static(__dirname));
 
-// MULTER ERROR HANDLER
+// =====================================
+// MULTER AND SERVER ERROR HANDLER
+// =====================================
 
 app.use((error, req, res, next) => {
-  console.error("Server error:", error);
+
+  console.error("SERVER ERROR:", error);
 
   if (error instanceof multer.MulterError) {
+
     return res.status(400).json({
+
       error: "File upload error: " + error.message
+
     });
+
+  }
+
+  if (error.message === "Unsupported media file") {
+
+    return res.status(400).json({
+
+      error: error.message
+
+    });
+
   }
 
   res.status(500).json({
+
     error: "Internal server error"
+
   });
+
 });
 
+// =====================================
 // START SERVER
+// =====================================
 
 async function startServer() {
+
   try {
+
     await setupDatabase();
 
     app.listen(PORT, "0.0.0.0", () => {
+
       console.log(
         `Arewa Breaking News running on port ${PORT}`
       );
+
     });
 
   } catch (error) {
+
     console.error("SERVER STARTUP FAILED:", error);
+
     process.exit(1);
+
   }
+
 }
 
 startServer();
