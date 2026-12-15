@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard | Arewa Breaking News</title>
-
-<style>
+<title>Admin Dashboard | Arewa Breaking News</title><style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#222}
 header{background:#b80000;color:white;padding:18px;text-align:center}
@@ -18,49 +15,31 @@ button:disabled{opacity:.6}
 .hidden{display:none}
 .news-item{border-bottom:1px solid #ddd;padding:12px 0}
 .logout{background:#333}
-.preview{width:100%;max-height:300px;object-fit:contain;margin:10px 0;border-radius:8px}
+.preview{width:100%;max-height:250px;object-fit:contain;margin:10px 0;border-radius:8px}
 .message{padding:10px;background:#f5f5f5;margin-top:10px}
 .upload-section{border:1px solid #ddd;padding:15px;border-radius:8px;margin:15px 0}
-</style>
-</head>
-
-<body>
-
-<header>
+.media-card{border:1px solid #ddd;padding:12px;margin:12px 0;border-radius:8px}
+.media-card textarea{margin-bottom:5px}
+.remove-button{background:#555;margin-bottom:10px}
+</style></head><body><header>
 <h1>AREWA BREAKING NEWS</h1>
 <p>Administrator Dashboard</p>
-</header>
-
-<div class="container">
-
-<div class="card" id="loginBox">
-<h2>Admin Login</h2>
-
-<form id="loginForm">
+</header><div class="container"><div class="card" id="loginBox">
+<h2>Admin Login</h2><form id="loginForm">
 <label>Username</label>
-<input id="username" required>
-
-<label>Password</label>
+<input id="username" required><label>Password</label>
 <input id="password" type="password" required>
 
 <button type="submit">Login</button>
-</form>
 
-<p id="loginMessage"></p>
-</div>
-
-<div id="dashboard" class="hidden">
-
-<div class="card">
-<h2>Publish News</h2>
-
-<form id="newsForm">
-
-<label>News Headline</label>
+</form><p id="loginMessage"></p>
+</div><div id="dashboard" class="hidden"><div class="card">
+<h2>Publish News</h2><form id="newsForm"><label>News Headline</label>
 <input id="title" required placeholder="Enter news headline">
 
 <label>Category</label>
 <select id="category">
+
 <option>Breaking News</option>
 <option>Politics</option>
 <option>Education</option>
@@ -68,119 +47,134 @@ button:disabled{opacity:.6}
 <option>Business</option>
 <option>Technology</option>
 <option>Entertainment</option>
-</select>
+</select><label>Short Description</label>
 
-<label>Short Description</label>
-<textarea id="summary" rows="3"
-placeholder="Short news description"></textarea>
-
-<div class="upload-section">
+<textarea id="summary" rows="3"></textarea><div class="upload-section">
 <h3>Top Media</h3>
-<p>Choose an image or video to appear at the top of the news.</p>
-
-<input id="topMedia" type="file"
+<p>Choose up to 5 images or videos.</p><input id="topMedia" type="file" multiple
 accept="image/*,video/mp4,video/webm,video/quicktime">
 
-<div id="topPreviewBox" class="hidden">
-<img id="topImagePreview" class="preview hidden" alt="Top image preview">
-<video id="topVideoPreview" class="preview hidden" controls playsinline></video>
-</div>
-</div>
-
-<div class="upload-section">
+<div id="topPreview"></div>
+</div><div class="upload-section">
 <h3>Middle Media</h3>
-<p>Choose an image or video to appear inside the news story.</p>
-
-<input id="middleMedia" type="file"
+<p>Choose up to 5 images or videos.</p><input id="middleMedia" type="file" multiple
 accept="image/*,video/mp4,video/webm,video/quicktime">
 
-<div id="middlePreviewBox" class="hidden">
-<img id="middleImagePreview" class="preview hidden" alt="Middle image preview">
-<video id="middleVideoPreview" class="preview hidden" controls playsinline></video>
-</div>
-</div>
+<div id="middlePreview"></div>
+</div><label>Full News Content</label>
 
-<label>Full News Content</label>
 <textarea id="content" rows="8" required
-placeholder="Write the complete news here"></textarea>
-
-<button type="submit" id="publishButton">
+placeholder="Write the complete news here"></textarea><button type="submit" id="publishButton">
 Upload and Publish News
-</button>
-
-</form>
-
-<p id="publishMessage" class="message"></p>
-</div>
-
-<div class="card">
+</button></form><p id="publishMessage" class="message"></p>
+</div><div class="card">
 <h2>Published News</h2>
 <div id="newsList">Loading news...</div>
-</div>
-
-<button class="logout" id="logoutButton">Logout</button>
+</div><button class="logout" id="logoutButton">Logout</button>
 
 </div>
-</div>
-
-<script>
+</div><script>
 
 const loginBox=document.getElementById('loginBox');
 const dashboard=document.getElementById('dashboard');
 const loginMessage=document.getElementById('loginMessage');
 const publishMessage=document.getElementById('publishMessage');
 
-function showPreview(inputId,prefix){
+const selectedMedia={
+ top:[],
+ middle:[]
+};
 
- const input=document.getElementById(inputId);
- const file=input.files[0];
+function createPreview(file,prefix,index){
 
- const box=document.getElementById(prefix+'PreviewBox');
- const image=document.getElementById(prefix+'ImagePreview');
- const video=document.getElementById(prefix+'VideoPreview');
+ const card=document.createElement('div');
+ card.className='media-card';
 
- if(image.dataset.url){
-  URL.revokeObjectURL(image.dataset.url);
-  delete image.dataset.url;
- }
-
- if(video.dataset.url){
-  URL.revokeObjectURL(video.dataset.url);
-  delete video.dataset.url;
- }
-
- image.classList.add('hidden');
- video.classList.add('hidden');
- box.classList.add('hidden');
-
- if(!file)return;
+ const title=document.createElement('strong');
+ title.textContent=file.name;
+ card.appendChild(title);
 
  const url=URL.createObjectURL(file);
 
- box.classList.remove('hidden');
-
  if(file.type.startsWith('image/')){
-  image.src=url;
-  image.dataset.url=url;
-  image.classList.remove('hidden');
+  const img=document.createElement('img');
+  img.src=url;
+  img.className='preview';
+  card.appendChild(img);
  }else if(file.type.startsWith('video/')){
+  const video=document.createElement('video');
   video.src=url;
-  video.dataset.url=url;
-  video.classList.remove('hidden');
+  video.controls=true;
+  video.playsInline=true;
+  video.className='preview';
+  card.appendChild(video);
  }else{
-  box.classList.add('hidden');
-  alert('Please choose a valid image or video.');
-  input.value='';
+  URL.revokeObjectURL(url);
+  throw new Error('Unsupported file type');
  }
+
+ const description=document.createElement('textarea');
+ description.rows=2;
+ description.placeholder='Write description for this media...';
+ description.className='media-description';
+ card.appendChild(description);
+
+ const remove=document.createElement('button');
+ remove.type='button';
+ remove.textContent='Remove';
+ remove.className='remove-button';
+
+ remove.addEventListener('click',()=>{
+  URL.revokeObjectURL(url);
+  selectedMedia[prefix].splice(index,1);
+  renderPreviews(prefix);
+ });
+
+ card.appendChild(remove);
+
+ return card;
 }
 
-document.getElementById('topMedia').addEventListener('change',()=>{
- showPreview('topMedia','top');
-});
+function renderPreviews(prefix){
 
-document.getElementById('middleMedia').addEventListener('change',()=>{
- showPreview('middleMedia','middle');
-});
+ const container=document.getElementById(
+  prefix==='top'?'topPreview':'middlePreview'
+ );
+
+ container.innerHTML='';
+
+ selectedMedia[prefix].forEach((file,index)=>{
+  container.appendChild(
+   createPreview(file,prefix,index)
+  );
+ });
+
+}
+
+function setupMediaInput(inputId,prefix){
+
+ const input=document.getElementById(inputId);
+
+ input.addEventListener('change',()=>{
+
+  const files=Array.from(input.files);
+
+  if(files.length>5){
+   alert('Maximum 5 files allowed in each section.');
+   input.value='';
+   return;
+  }
+
+  selectedMedia[prefix]=files;
+
+  renderPreviews(prefix);
+
+ });
+
+}
+
+setupMediaInput('topMedia','top');
+setupMediaInput('middleMedia','middle');
 
 async function checkLogin(){
 
@@ -197,7 +191,10 @@ async function checkLogin(){
    loadNews();
   }
 
- }catch(error){}
+ }catch(error){
+  loginMessage.textContent='Connection error.';
+ }
+
 }
 
 document.getElementById('loginForm').addEventListener('submit',async e=>{
@@ -241,24 +238,38 @@ document.getElementById('newsForm').addEventListener('submit',async e=>{
 
  try{
 
-  const topFile=document.getElementById('topMedia').files[0];
-  const middleFile=document.getElementById('middleMedia').files[0];
+  const topFiles=selectedMedia.top;
+  const middleFiles=selectedMedia.middle;
+
+  if(topFiles.length+middleFiles.length>10){
+   throw new Error('Maximum 10 media files allowed.');
+  }
+
+  const descriptions={
+   top:Array.from(
+    document.querySelectorAll('#topPreview .media-description')
+   ).map(el=>el.value),
+
+   middle:Array.from(
+    document.querySelectorAll('#middlePreview .media-description')
+   ).map(el=>el.value)
+  };
 
   let media=[];
 
-  if(topFile||middleFile){
+  if(topFiles.length||middleFiles.length){
 
    publishMessage.textContent='Uploading media...';
 
    const formData=new FormData();
 
-   if(topFile){
-    formData.append('topMedia',topFile);
-   }
+   topFiles.forEach(file=>{
+    formData.append('topMedia',file);
+   });
 
-   if(middleFile){
-    formData.append('middleMedia',middleFile);
-   }
+   middleFiles.forEach(file=>{
+    formData.append('middleMedia',file);
+   });
 
    const uploadResponse=await fetch('/api/admin/upload',{
     method:'POST',
@@ -275,8 +286,26 @@ document.getElementById('newsForm').addEventListener('submit',async e=>{
    media=uploadData.media||[];
 
    if(!Array.isArray(media)){
-    throw new Error('Invalid media upload response');
+    throw new Error('Invalid upload response');
    }
+
+   let topIndex=0;
+   let middleIndex=0;
+
+   media.forEach(item=>{
+
+    if(item.position==='top'){
+     item.description=descriptions.top[topIndex]||'';
+     topIndex++;
+    }
+
+    if(item.position==='middle'){
+     item.description=descriptions.middle[middleIndex]||'';
+     middleIndex++;
+    }
+
+   });
+
   }
 
   publishMessage.textContent='Publishing news...';
@@ -312,30 +341,11 @@ document.getElementById('newsForm').addEventListener('submit',async e=>{
 
   e.target.reset();
 
-  ['top','middle'].forEach(prefix=>{
+  selectedMedia.top=[];
+  selectedMedia.middle=[];
 
-   const box=document.getElementById(prefix+'PreviewBox');
-   const image=document.getElementById(prefix+'ImagePreview');
-   const video=document.getElementById(prefix+'VideoPreview');
-
-   if(image.dataset.url){
-    URL.revokeObjectURL(image.dataset.url);
-    delete image.dataset.url;
-   }
-
-   if(video.dataset.url){
-    URL.revokeObjectURL(video.dataset.url);
-    delete video.dataset.url;
-   }
-
-   image.classList.add('hidden');
-   video.classList.add('hidden');
-   box.classList.add('hidden');
-
-   image.removeAttribute('src');
-   video.removeAttribute('src');
-
-  });
+  document.getElementById('topPreview').innerHTML='';
+  document.getElementById('middlePreview').innerHTML='';
 
   loadNews();
 
@@ -439,7 +449,5 @@ document.getElementById('logoutButton').addEventListener('click',async()=>{
 
 checkLogin();
 
-</script>
-
-</body>
+</script></body>
  </html>
