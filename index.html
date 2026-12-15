@@ -21,7 +21,9 @@ h2{border-left:5px solid #c90018;padding-left:10px}
 .card{background:white;margin:14px 0;padding:16px;border-radius:8px;box-shadow:0 2px 6px #ddd}
 .card h3{margin:12px 0;color:#c90018;font-size:21px}
 .card p{line-height:1.7;white-space:pre-wrap}
-.media{width:100%;max-height:450px;object-fit:contain;border-radius:7px;background:#111}
+.media{width:100%;max-height:450px;object-fit:contain;border-radius:7px;background:#111;display:block}
+.media-item{margin:15px 0}
+.media-description{font-size:14px;color:#555;margin:7px 0 0;line-height:1.6}
 .date{font-size:12px;color:#777;margin-bottom:12px}
 .summary{font-weight:bold;color:#444}
 .download{display:inline-block;background:#111;color:white;padding:10px 15px;border-radius:5px;text-decoration:none;margin-top:10px}
@@ -71,7 +73,70 @@ function escapeHTML(value){
  }[c]));
 }
 
+function safeMediaUrl(value){
+ try{
+  const url=new URL(value,window.location.origin);
+  if(url.protocol==="https:"||url.protocol==="http:"){
+   return escapeHTML(url.href);
+  }
+ }catch(error){}
+ return "";
+}
+
+function renderMedia(media){
+ const url=safeMediaUrl(media.media_url||media.url);
+
+ if(!url)return "";
+
+ const type=String(media.media_type||media.type||"image").toLowerCase();
+ const description=media.description||"";
+
+ let element="";
+
+ if(type==="video"){
+  element=`
+   <video class="media" controls playsinline preload="metadata">
+    <source src="${url}">
+    Your browser does not support video.
+   </video>
+  `;
+ }else{
+  element=`
+   <img class="media"
+    src="${url}"
+    alt="News media"
+    loading="lazy"
+    onerror="this.style.display='none'">
+  `;
+ }
+
+ return `
+  <div class="media-item">
+   ${element}
+   ${description?`<p class="media-description">${escapeHTML(description)}</p>`:""}
+  </div>
+ `;
+}
+
+function getMedia(item){
+ if(Array.isArray(item.media)&&item.media.length){
+  return item.media;
+ }
+
+ if(item.media_url||item.image_url){
+  return [{
+   media_url:item.media_url||item.image_url,
+   media_type:item.media_type||(item.image_url?"image":""),
+   position:"top",
+   description:""
+  }];
+ }
+
+ return [];
+}
+
 function showNews(){
+
  const term=search.value.toLowerCase();
 
  const filtered=news.filter(item=>{
@@ -80,11 +145,19 @@ function showNews(){
   const content=item.content||"";
   const summary=item.summary||"";
 
+  const mediaText=getMedia(item)
+   .map(media=>media.description||"")
+   .join(" ");
+
   return (
-   (currentFilter==="All"||category.toLowerCase()===currentFilter.toLowerCase())&&
-   (title.toLowerCase().includes(term)||
+   (currentFilter==="All"||
+    category.toLowerCase()===currentFilter.toLowerCase())&&
+   (
+    title.toLowerCase().includes(term)||
     content.toLowerCase().includes(term)||
-    summary.toLowerCase().includes(term))
+    summary.toLowerCase().includes(term)||
+    mediaText.toLowerCase().includes(term)
+   )
   );
  });
 
@@ -94,66 +167,115 @@ function showNews(){
  }
 
  list.innerHTML=filtered.map(item=>{
-  const mediaUrl=item.media_url||item.image_url;
-  const mediaType=item.media_type||(item.image_url?"image":"");
 
-  let media="";
+  const allMedia=getMedia(item);
 
-  if(mediaUrl&&mediaType==="video"){
-   media=`<video class="media" controls playsinline preload="metadata">
-    <source src="${escapeHTML(mediaUrl)}">
-    Your browser does not support video.
-   </video>`;
-  }else if(mediaUrl){
-   media=`<img class="media" src="${escapeHTML(mediaUrl)}" alt="${escapeHTML(item.title)}" loading="lazy" onerror="this.style.display='none'">`;
+  const topMedia=allMedia.filter(media=>media.position==="top");
+  const middleMedia=allMedia.filter(media=>media.position==="middle");
+
+  const topHTML=topMedia.map(renderMedia).join("");
+  const middleHTML=middleMedia.map(renderMedia).join("");
+
+  const content=item.content||"";
+  const paragraphs=content
+   .split(/\n\s*\n/)
+   .map(text=>text.trim())
+   .filter(Boolean);
+
+  let contentHTML="";
+
+  if(paragraphs.length){
+
+   const middleIndex=Math.ceil(paragraphs.length/2);
+
+   contentHTML=paragraphs.map((paragraph,index)=>{
+
+    let output=`<p>${escapeHTML(paragraph)}</p>`;
+
+    if(index+1===middleIndex){
+     output+=middleHTML;
+    }
+
+    return output;
+
+   }).join("");
+
+  }else{
+   contentHTML=middleHTML;
   }
 
   const date=item.created_at
    ?new Date(item.created_at).toLocaleString()
    :"";
 
-  const download=mediaUrl
-   ?`<p><a class="download" href="${escapeHTML(mediaUrl)}" target="_blank" rel="noopener">View / Download Media</a></p>`
-   :"";
-
   return `
    <article class="card">
-    <div class="date">${escapeHTML(item.category||"General")} | ${escapeHTML(date)}</div>
-    ${media}
-    <h3>${escapeHTML(item.title)}</h3>
-    ${item.summary?`<p class="summary">${escapeHTML(item.summary)}</p>`:""}
-    <p>${escapeHTML(item.content)}</p>
-    ${download}
+
+    <div class="date">
+     ${escapeHTML(item.category||"General")} |
+     ${escapeHTML(date)}
+    </div>
+
+    ${topHTML}
+
+    <h3>${escapeHTML(item.title||"")}</h3>
+
+    ${item.summary
+     ?`<p class="summary">${escapeHTML(item.summary)}</p>`
+     :""}
+
+    <div class="full-content">
+     ${contentHTML}
+    </div>
+
    </article>
   `;
+
  }).join("");
 }
 
 async function loadNews(){
+
  list.innerHTML='<div class="status">Loading latest news...</div>';
 
  try{
+
   const response=await fetch("/api/news");
 
-  if(!response.ok)throw new Error("Unable to load news");
+  if(!response.ok){
+   throw new Error("Unable to load news");
+  }
 
-  news=await response.json();
+  const data=await response.json();
+
+  news=Array.isArray(data)?data:[];
+
   showNews();
 
  }catch(error){
-  list.innerHTML='<div class="status">Unable to load news right now. Please refresh the page.</div>';
+
+  console.error("News loading error:",error);
+
+  list.innerHTML=
+   '<div class="status">Unable to load news right now. Please refresh the page.</div>';
+
  }
 }
 
 search.addEventListener("input",showNews);
 
 document.querySelectorAll("[data-category]").forEach(button=>{
+
  button.addEventListener("click",()=>{
+
   currentFilter=button.dataset.category;
+
   showNews();
+
  });
+
 });
 
 loadNews();
 </script></body>
-</html>
+ </html>
