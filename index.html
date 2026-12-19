@@ -12,7 +12,11 @@ header h1{margin:0;font-size:23px}
 header p{margin:5px 0 0;font-size:12px}
 nav{display:flex;gap:22px;overflow-x:auto;background:#111;padding:14px}
 nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold;white-space:nowrap}
-.breaking{background:#c90018;color:white;padding:12px;font-weight:bold;font-size:14px}
+.breaking{background:#c90018;color:white;padding:12px;font-weight:bold;font-size:14px;overflow:hidden}
+.live-label{display:none;background:#111;color:white;padding:10px 12px;font-weight:bold}
+.live-label.active{display:block}
+.live-dot{display:inline-block;width:10px;height:10px;background:red;border-radius:50%;margin-right:7px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.15}}
 .container{max-width:950px;margin:auto;padding:14px}
 .top-title{font-size:21px;border-left:5px solid #c90018;padding-left:10px}
 .search{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px;margin:12px 0;font-size:15px}
@@ -25,7 +29,6 @@ nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold;white-spa
 .news-title{font-size:18px;line-height:1.4;font-weight:bold;margin:0 0 8px;color:#171717}
 .news-summary{font-size:14px;color:#555;line-height:1.5;margin:0 0 10px}
 .news-thumb{width:115px;height:105px;object-fit:cover;border-radius:7px;background:#eee;flex-shrink:0}
-.news-thumb.video-thumb{object-fit:cover}
 .read-btn{background:#c90018;color:white;border:0;border-radius:5px;padding:9px 13px;font-weight:bold;font-size:12px}
 .article-detail{display:none;background:#fff;padding:16px 0;border-bottom:1px solid #ddd}
 .article-detail.open{display:block}
@@ -34,6 +37,7 @@ nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold;white-spa
 .article-media{margin:16px 0}
 .article-media img,.article-media video{width:100%;max-height:430px;object-fit:contain;background:#111;border-radius:7px}
 .media-description{font-size:13px!important;color:#666;margin-top:7px}
+.download-btn{display:inline-block;background:#111;color:white;padding:9px 13px;border-radius:5px;text-decoration:none;font-size:12px;margin-top:7px}
 .back-btn{background:#111;color:white;border:0;padding:11px 16px;border-radius:5px;margin-bottom:12px}
 .status{text-align:center;padding:25px;background:#f5f5f5;border-radius:7px;margin:15px 0}
 footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30px}
@@ -50,7 +54,9 @@ footer a{color:white;margin:8px}
 <a href="#news">Latest News</a>
 <a href="#about">About</a>
 <a href="/privacy.html">Privacy</a>
-</nav><div class="breaking">
+</nav><div class="live-label" id="liveLabel">
+<span class="live-dot"></span> LIVE NOW
+</div><div class="breaking" id="breakingText">
 🔴 BREAKING NEWS: Stay informed with the latest updates.
 </div><main class="container"><h2 class="top-title" id="news">Latest News | Sabbin Labarai</h2><input class="search" id="search" placeholder="🔍 Search news / Neman labarai..."><div class="categories">
 <button class="active" data-category="All">All</button>
@@ -75,6 +81,14 @@ footer a{color:white;margin:8px}
 </footer><script>
 let news=[];
 let currentFilter="All";
+
+let settings={
+live_enabled:false,
+breaking_text:"🔴 BREAKING NEWS: Stay informed with the latest updates.",
+image_download:false,
+video_download:false,
+image_view:true
+};
 
 const list=document.getElementById("newsList");
 const search=document.getElementById("search");
@@ -112,18 +126,28 @@ const url=safeMediaUrl(media.media_url||media.url);
 if(!url)return "";
 
 const type=String(media.media_type||media.type||"image").toLowerCase();
+const isVideo=type==="video";
 
-let element=type==="video"
+let element=isVideo
 ?`<video controls playsinline preload="metadata"><source src="${url}"></video>`
 :`<img src="${url}" alt="News image" loading="lazy" onerror="this.style.display='none'">`;
+
+let downloadButton="";
+
+if((isVideo&&settings.video_download)||(!isVideo&&settings.image_download)){
+downloadButton=`<br><a class="download-btn" href="${url}" download>⬇ Download ${isVideo?"Video":"Image"}</a>`;
+}
 
 return `<div class="article-media">
 ${element}
 ${media.description?`<p class="media-description">${escapeHTML(media.description)}</p>`:""}
+${downloadButton}
 </div>`;
 }
 
 function getThumbnail(item){
+if(!settings.image_view)return "";
+
 const media=getMedia(item);
 const first=media.find(m=>m.position==="top")||media[0];
 if(!first)return "";
@@ -134,14 +158,16 @@ if(!url)return "";
 const type=String(first.media_type||first.type||"image").toLowerCase();
 
 return type==="video"
-?`<video class="news-thumb video-thumb" muted playsinline preload="metadata"><source src="${url}"></video>`
+?`<video class="news-thumb" muted playsinline preload="metadata"><source src="${url}"></video>`
 :`<img class="news-thumb" src="${url}" alt="" loading="lazy">`;
 }
 
 function fullArticle(item,index){
 const allMedia=getMedia(item);
-const top=allMedia.filter(m=>m.position==="top");
-const middle=allMedia.filter(m=>m.position==="middle");
+
+const visibleMedia=settings.image_view?allMedia:[];
+const top=visibleMedia.filter(m=>m.position==="top");
+const middle=visibleMedia.filter(m=>m.position==="middle");
 
 const paragraphs=String(item.content||"")
 .split(/\n\s*\n/)
@@ -219,6 +245,28 @@ ${fullArticle(item,index)}
 }).join("");
 }
 
+async function loadSettings(){
+try{
+const response=await fetch("/api/site-settings");
+if(!response.ok)throw new Error("Settings unavailable");
+
+const data=await response.json();
+
+settings={
+...settings,
+...data
+};
+
+document.getElementById("liveLabel").classList.toggle("active",settings.live_enabled===true);
+
+document.getElementById("breakingText").textContent=
+settings.breaking_text||"🔴 BREAKING NEWS: Stay informed with the latest updates.";
+
+}catch(error){
+console.log("Using default website settings.");
+}
+}
+
 async function loadNews(){
 list.innerHTML='<div class="status">Loading latest news...</div>';
 
@@ -229,6 +277,7 @@ if(!response.ok)throw new Error("Unable to load news");
 const data=await response.json();
 news=Array.isArray(data)?data:[];
 showNews();
+
 }catch(error){
 console.error(error);
 list.innerHTML='<div class="status">Unable to load news. Please refresh the page.</div>';
@@ -246,6 +295,11 @@ showNews();
 });
 });
 
-loadNews();
+async function startWebsite(){
+await loadSettings();
+await loadNews();
+}
+
+startWebsite();
 </script></body>
 </html>
