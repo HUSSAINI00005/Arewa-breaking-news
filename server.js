@@ -919,4 +919,109 @@ app.post("/api/news", requireAdmin, async (req, res) => {
     }
 
     await client.query("COMMIT");
-    transacti
+    transactionStarted = false;
+
+    res.status(201).json({
+      success: true,
+      message: "News published successfully",
+      news: result.rows[0]
+    });
+
+  } catch (error) {
+    if (transactionStarted) {
+      await client.query("ROLLBACK");
+    }
+
+    console.error("Publish news error:", error);
+
+    res.status(500).json({
+      error: "Unable to publish news"
+    });
+
+  } finally {
+    client.release();
+  }
+});
+
+// =====================================
+// DELETE NEWS
+// =====================================
+
+app.delete("/api/news/:id", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "DELETE FROM news WHERE id = $1 RETURNING id",
+      [req.params.id]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({
+        error: "News not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "News deleted successfully"
+    });
+
+  } catch (error) {
+    console.error("Delete news error:", error);
+
+    res.status(500).json({
+      error: "Unable to delete news"
+    });
+  }
+});
+
+// =====================================
+// STATIC WEBSITE FILES
+// =====================================
+
+app.use(express.static(__dirname));
+
+// =====================================
+// ERROR HANDLER
+// =====================================
+
+app.use((error, req, res, next) => {
+  console.error("SERVER ERROR:", error);
+
+  if (error instanceof multer.MulterError) {
+    return res.status(400).json({
+      error: "File upload error: " + error.message
+    });
+  }
+
+  if (error.message === "Unsupported media file") {
+    return res.status(400).json({
+      error: error.message
+    });
+  }
+
+  res.status(500).json({
+    error: "Internal server error"
+  });
+});
+
+// =====================================
+// START SERVER
+// =====================================
+
+async function startServer() {
+  try {
+    await setupDatabase();
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(
+        `Arewa Breaking News running on port ${PORT}`
+      );
+    });
+
+  } catch (error) {
+    console.error("SERVER STARTUP FAILED:", error);
+    process.exit(1);
+  }
+}
+
+startServer();
