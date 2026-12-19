@@ -6,29 +6,42 @@
 <meta name="description" content="AREWA BREAKING NEWS - Latest news from Nigeria and around the world.">
 <title>AREWA BREAKING NEWS</title><style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#171717}
-header{background:#c90018;color:white;padding:20px 14px}
-header h1{margin:0;font-size:25px}
-header p{margin:6px 0 0;font-size:13px}
-nav{background:#111;padding:13px;display:flex;gap:18px;overflow-x:auto}
-nav a{color:white;text-decoration:none;font-weight:bold;white-space:nowrap}
-.breaking{background:#c90018;color:white;padding:11px;font-weight:bold}
-.container{max-width:950px;margin:auto;padding:15px}
-h2{border-left:5px solid #c90018;padding-left:10px}
-.search{width:100%;padding:13px;border:1px solid #ccc;border-radius:6px;margin:10px 0}
-.categories{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
-.categories button{background:#111;color:white;border:0;padding:10px 15px;border-radius:5px;white-space:nowrap}
-.card{background:white;margin:14px 0;padding:16px;border-radius:8px;box-shadow:0 2px 6px #ddd}
-.card h3{margin:12px 0;color:#c90018;font-size:21px}
-.card p{line-height:1.7;white-space:pre-wrap}
-.media{width:100%;max-height:450px;object-fit:contain;border-radius:7px;background:#111;display:block}
-.media-item{margin:15px 0}
-.media-description{font-size:14px;color:#555;margin:7px 0 0;line-height:1.6}
-.date{font-size:12px;color:#777;margin-bottom:12px}
-.summary{font-weight:bold;color:#444}
-.download{display:inline-block;background:#111;color:white;padding:10px 15px;border-radius:5px;text-decoration:none;margin-top:10px}
-.status{padding:12px;background:white;border-radius:6px;margin:12px 0}
-footer{background:#111;color:white;text-align:center;padding:25px;margin-top:35px}
+body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#171717}
+header{background:#c90018;color:white;padding:17px 15px}
+header h1{margin:0;font-size:23px}
+header p{margin:5px 0 0;font-size:12px}
+nav{display:flex;gap:22px;overflow-x:auto;background:#111;padding:14px}
+nav a{color:white;text-decoration:none;font-size:14px;font-weight:bold;white-space:nowrap}
+.breaking{background:#c90018;color:white;padding:12px;font-weight:bold;font-size:14px}
+.container{max-width:950px;margin:auto;padding:14px}
+.top-title{font-size:21px;border-left:5px solid #c90018;padding-left:10px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px;margin:12px 0;font-size:15px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:8px 0 15px}
+.categories button{border:0;background:#eee;color:#222;padding:10px 15px;border-radius:20px;white-space:nowrap;font-weight:bold}
+.categories button.active{background:#c90018;color:white}
+.news-card{display:flex;gap:13px;padding:17px 0;border-bottom:1px solid #ddd;align-items:flex-start}
+.news-info{flex:1;min-width:0}
+.news-meta{font-size:12px;color:#777;margin-bottom:9px}
+.news-title{font-size:18px;line-height:1.4;font-weight:bold;margin:0 0 8px;color:#171717}
+.news-summary{font-size:14px;color:#555;line-height:1.5;margin:0 0 10px}
+.news-thumb{width:115px;height:105px;object-fit:cover;border-radius:7px;background:#eee;flex-shrink:0}
+.news-thumb.video-thumb{object-fit:cover}
+.read-btn{background:#c90018;color:white;border:0;border-radius:5px;padding:9px 13px;font-weight:bold;font-size:12px}
+.article-detail{display:none;background:#fff;padding:16px 0;border-bottom:1px solid #ddd}
+.article-detail.open{display:block}
+.article-detail h2{font-size:23px;line-height:1.4;color:#c90018}
+.article-detail p{font-size:16px;line-height:1.8;white-space:pre-wrap}
+.article-media{margin:16px 0}
+.article-media img,.article-media video{width:100%;max-height:430px;object-fit:contain;background:#111;border-radius:7px}
+.media-description{font-size:13px!important;color:#666;margin-top:7px}
+.back-btn{background:#111;color:white;border:0;padding:11px 16px;border-radius:5px;margin-bottom:12px}
+.status{text-align:center;padding:25px;background:#f5f5f5;border-radius:7px;margin:15px 0}
+footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30px}
+footer a{color:white;margin:8px}
+@media(max-width:420px){
+.news-thumb{width:100px;height:95px}
+.news-title{font-size:16px}
+}
 </style></head><body><header>
 <h1>AREWA BREAKING NEWS</h1>
 <p>Your Trusted Source for Latest News</p>
@@ -36,10 +49,11 @@ footer{background:#111;color:white;text-align:center;padding:25px;margin-top:35p
 <a href="/">Home</a>
 <a href="#news">Latest News</a>
 <a href="#about">About</a>
+<a href="/privacy.html">Privacy</a>
 </nav><div class="breaking">
-BREAKING NEWS: Stay informed with the latest updates.
-</div><main class="container"><h2 id="news">Latest News | Sabbin Labarai</h2><input class="search" id="search" placeholder="Search news / Neman labarai..."><div class="categories">
-<button data-category="All">All</button>
+🔴 BREAKING NEWS: Stay informed with the latest updates.
+</div><main class="container"><h2 class="top-title" id="news">Latest News | Sabbin Labarai</h2><input class="search" id="search" placeholder="🔍 Search news / Neman labarai..."><div class="categories">
+<button class="active" data-category="All">All</button>
 <button data-category="Breaking News">Breaking News</button>
 <button data-category="Politics">Politics</button>
 <button data-category="Sports">Sports</button>
@@ -50,12 +64,14 @@ BREAKING NEWS: Stay informed with the latest updates.
 </div><div id="newsList">
 <div class="status">Loading latest news...</div>
 </div><section id="about">
-<h2>About Us</h2>
+<h2 class="top-title">About Us</h2>
 <p>AREWA BREAKING NEWS is a digital news platform sharing news, information and updates from Northern Nigeria, Nigeria and around the world.</p>
 </section></main><footer>
 <h3>AREWA BREAKING NEWS</h3>
 <p>Accurate News. Trusted Information.</p>
 <p>© 2026 AREWA BREAKING NEWS</p>
+<a href="/privacy.html">Privacy Policy</a>
+<a href="/about.html">About Us</a>
 </footer><script>
 let news=[];
 let currentFilter="All";
@@ -64,218 +80,172 @@ const list=document.getElementById("newsList");
 const search=document.getElementById("search");
 
 function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
 
 function safeMediaUrl(value){
- try{
-  const url=new URL(value,window.location.origin);
-  if(url.protocol==="https:"||url.protocol==="http:"){
-   return escapeHTML(url.href);
-  }
- }catch(error){}
- return "";
-}
-
-function renderMedia(media){
- const url=safeMediaUrl(media.media_url||media.url);
-
- if(!url)return "";
-
- const type=String(media.media_type||media.type||"image").toLowerCase();
- const description=media.description||"";
-
- let element="";
-
- if(type==="video"){
-  element=`
-   <video class="media" controls playsinline preload="metadata">
-    <source src="${url}">
-    Your browser does not support video.
-   </video>
-  `;
- }else{
-  element=`
-   <img class="media"
-    src="${url}"
-    alt="News media"
-    loading="lazy"
-    onerror="this.style.display='none'">
-  `;
- }
-
- return `
-  <div class="media-item">
-   ${element}
-   ${description?`<p class="media-description">${escapeHTML(description)}</p>`:""}
-  </div>
- `;
+try{
+const url=new URL(value,window.location.origin);
+if(url.protocol==="https:"||url.protocol==="http:")return escapeHTML(url.href);
+}catch(e){}
+return "";
 }
 
 function getMedia(item){
- if(Array.isArray(item.media)&&item.media.length){
-  return item.media;
- }
+if(Array.isArray(item.media)&&item.media.length)return item.media;
 
- if(item.media_url||item.image_url){
-  return [{
-   media_url:item.media_url||item.image_url,
-   media_type:item.media_type||(item.image_url?"image":""),
-   position:"top",
-   description:""
-  }];
- }
+if(item.media_url||item.image_url){
+return [{
+media_url:item.media_url||item.image_url,
+media_type:item.media_type||(item.image_url?"image":""),
+position:"top",
+description:""
+}];
+}
+return [];
+}
 
- return [];
+function mediaHTML(media){
+const url=safeMediaUrl(media.media_url||media.url);
+if(!url)return "";
+
+const type=String(media.media_type||media.type||"image").toLowerCase();
+
+let element=type==="video"
+?`<video controls playsinline preload="metadata"><source src="${url}"></video>`
+:`<img src="${url}" alt="News image" loading="lazy" onerror="this.style.display='none'">`;
+
+return `<div class="article-media">
+${element}
+${media.description?`<p class="media-description">${escapeHTML(media.description)}</p>`:""}
+</div>`;
+}
+
+function getThumbnail(item){
+const media=getMedia(item);
+const first=media.find(m=>m.position==="top")||media[0];
+if(!first)return "";
+
+const url=safeMediaUrl(first.media_url||first.url);
+if(!url)return "";
+
+const type=String(first.media_type||first.type||"image").toLowerCase();
+
+return type==="video"
+?`<video class="news-thumb video-thumb" muted playsinline preload="metadata"><source src="${url}"></video>`
+:`<img class="news-thumb" src="${url}" alt="" loading="lazy">`;
+}
+
+function fullArticle(item,index){
+const allMedia=getMedia(item);
+const top=allMedia.filter(m=>m.position==="top");
+const middle=allMedia.filter(m=>m.position==="middle");
+
+const paragraphs=String(item.content||"")
+.split(/\n\s*\n/)
+.map(p=>p.trim()).filter(Boolean);
+
+const middleIndex=Math.ceil(paragraphs.length/2);
+
+let content=paragraphs.map((p,i)=>{
+let html=`<p>${escapeHTML(p)}</p>`;
+if(i+1===middleIndex)html+=middle.map(mediaHTML).join("");
+return html;
+}).join("");
+
+if(!paragraphs.length)content=middle.map(mediaHTML).join("");
+
+const date=item.created_at?new Date(item.created_at).toLocaleString():"";
+
+return `
+<div class="article-detail" id="detail-${index}">
+<button class="back-btn" onclick="closeArticle(${index})">← Back to News</button>
+<div class="news-meta">${escapeHTML(item.category||"General")} | ${escapeHTML(date)}</div>
+<h2>${escapeHTML(item.title||"")}</h2>
+${item.summary?`<p><strong>${escapeHTML(item.summary)}</strong></p>`:""}
+${top.map(mediaHTML).join("")}
+${content}
+</div>`;
+}
+
+function openArticle(index){
+document.querySelectorAll(".article-detail").forEach(el=>el.classList.remove("open"));
+document.getElementById("detail-"+index).classList.add("open");
+document.getElementById("card-"+index).style.display="none";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeArticle(index){
+document.getElementById("detail-"+index).classList.remove("open");
+document.getElementById("card-"+index).style.display="flex";
 }
 
 function showNews(){
+const term=search.value.toLowerCase();
 
- const term=search.value.toLowerCase();
+const filtered=news.filter(item=>{
+const category=item.category||"General";
+const text=[
+item.title,item.summary,item.content,
+...getMedia(item).map(m=>m.description||"")
+].join(" ").toLowerCase();
 
- const filtered=news.filter(item=>{
-  const category=item.category||"General";
-  const title=item.title||"";
-  const content=item.content||"";
-  const summary=item.summary||"";
+return (currentFilter==="All"||category.toLowerCase()===currentFilter.toLowerCase())&&text.includes(term);
+});
 
-  const mediaText=getMedia(item)
-   .map(media=>media.description||"")
-   .join(" ");
+if(!filtered.length){
+list.innerHTML='<div class="status">No news found. Za a saka labarai nan.</div>';
+return;
+}
 
-  return (
-   (currentFilter==="All"||
-    category.toLowerCase()===currentFilter.toLowerCase())&&
-   (
-    title.toLowerCase().includes(term)||
-    content.toLowerCase().includes(term)||
-    summary.toLowerCase().includes(term)||
-    mediaText.toLowerCase().includes(term)
-   )
-  );
- });
+list.innerHTML=filtered.map((item,index)=>{
+const date=item.created_at?new Date(item.created_at).toLocaleDateString():"";
+const media=getThumbnail(item);
 
- if(!filtered.length){
-  list.innerHTML='<div class="status">No news found. Za a saka labarai nan.</div>';
-  return;
- }
-
- list.innerHTML=filtered.map(item=>{
-
-  const allMedia=getMedia(item);
-
-  const topMedia=allMedia.filter(media=>media.position==="top");
-  const middleMedia=allMedia.filter(media=>media.position==="middle");
-
-  const topHTML=topMedia.map(renderMedia).join("");
-  const middleHTML=middleMedia.map(renderMedia).join("");
-
-  const content=item.content||"";
-  const paragraphs=content
-   .split(/\n\s*\n/)
-   .map(text=>text.trim())
-   .filter(Boolean);
-
-  let contentHTML="";
-
-  if(paragraphs.length){
-
-   const middleIndex=Math.ceil(paragraphs.length/2);
-
-   contentHTML=paragraphs.map((paragraph,index)=>{
-
-    let output=`<p>${escapeHTML(paragraph)}</p>`;
-
-    if(index+1===middleIndex){
-     output+=middleHTML;
-    }
-
-    return output;
-
-   }).join("");
-
-  }else{
-   contentHTML=middleHTML;
-  }
-
-  const date=item.created_at
-   ?new Date(item.created_at).toLocaleString()
-   :"";
-
-  return `
-   <article class="card">
-
-    <div class="date">
-     ${escapeHTML(item.category||"General")} |
-     ${escapeHTML(date)}
-    </div>
-
-    ${topHTML}
-
-    <h3>${escapeHTML(item.title||"")}</h3>
-
-    ${item.summary
-     ?`<p class="summary">${escapeHTML(item.summary)}</p>`
-     :""}
-
-    <div class="full-content">
-     ${contentHTML}
-    </div>
-
-   </article>
-  `;
-
- }).join("");
+return `
+<div id="card-${index}" class="news-card">
+<div class="news-info">
+<div class="news-meta">${escapeHTML(item.category||"General")} · ${escapeHTML(date)}</div>
+<h3 class="news-title">${escapeHTML(item.title||"Untitled News")}</h3>
+${item.summary?`<p class="news-summary">${escapeHTML(item.summary)}</p>`:""}
+<button class="read-btn" onclick="openArticle(${index})">READ FULL NEWS</button>
+</div>
+${media}
+</div>
+${fullArticle(item,index)}
+`;
+}).join("");
 }
 
 async function loadNews(){
+list.innerHTML='<div class="status">Loading latest news...</div>';
 
- list.innerHTML='<div class="status">Loading latest news...</div>';
+try{
+const response=await fetch("/api/news");
+if(!response.ok)throw new Error("Unable to load news");
 
- try{
-
-  const response=await fetch("/api/news");
-
-  if(!response.ok){
-   throw new Error("Unable to load news");
-  }
-
-  const data=await response.json();
-
-  news=Array.isArray(data)?data:[];
-
-  showNews();
-
- }catch(error){
-
-  console.error("News loading error:",error);
-
-  list.innerHTML=
-   '<div class="status">Unable to load news right now. Please refresh the page.</div>';
-
- }
+const data=await response.json();
+news=Array.isArray(data)?data:[];
+showNews();
+}catch(error){
+console.error(error);
+list.innerHTML='<div class="status">Unable to load news. Please refresh the page.</div>';
+}
 }
 
 search.addEventListener("input",showNews);
 
 document.querySelectorAll("[data-category]").forEach(button=>{
-
- button.addEventListener("click",()=>{
-
-  currentFilter=button.dataset.category;
-
-  showNews();
-
- });
-
+button.addEventListener("click",()=>{
+document.querySelectorAll("[data-category]").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+currentFilter=button.dataset.category;
+showNews();
+});
 });
 
 loadNews();
 </script></body>
- </html>
+</html>
