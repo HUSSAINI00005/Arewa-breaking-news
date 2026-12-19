@@ -409,4 +409,514 @@ app.get("/api/admin/me", (req, res) => {
 app.post("/api/admin/logout", (req, res) => {
   req.session.destroy((error) => {
     if (error) {
-      return res.status(500
+      return res.status(500).json({
+        error: "Logout failed"
+      });
+    }
+
+    res.clearCookie("connect.sid");
+
+    res.json({
+      success: true
+    });
+  });
+});
+
+// =====================================
+// PUBLIC SITE SETTINGS
+// =====================================
+
+app.get("/api/site-settings", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        live_enabled,
+        breaking_text,
+        image_download,
+        video_download,
+        image_view
+      FROM site_settings
+      WHERE id = 1
+    `);
+
+    res.set("Cache-Control", "no-store");
+
+    res.json(result.rows[0] || {});
+
+  } catch (error) {
+    console.error("Public settings error:", error);
+
+    res.status(500).json({
+      error: "Unable to load settings"
+    });
+  }
+});
+
+// =====================================
+// ADMIN GET SETTINGS
+// =====================================
+
+app.get(
+  "/api/admin/settings",
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        "SELECT * FROM site_settings WHERE id = 1"
+      );
+
+      res.json(result.rows[0] || {});
+
+    } catch (error) {
+      console.error("Admin settings error:", error);
+
+      res.status(500).json({
+        error: "Unable to load settings"
+      });
+    }
+  }
+);
+
+// =====================================
+// ADMIN UPDATE SETTINGS
+// =====================================
+
+app.put(
+  "/api/admin/settings",
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const {
+        live_enabled,
+        breaking_text,
+        image_download,
+        video_download,
+        image_view
+      } = req.body;
+
+      if (
+        typeof live_enabled !== "boolean" ||
+        typeof breaking_text !== "string" ||
+        typeof image_download !== "boolean" ||
+        typeof video_download !== "boolean" ||
+        typeof image_view !== "boolean" ||
+        breaking_text.length > 180
+      ) {
+        return res.status(400).json({
+          error: "Invalid settings information"
+        });
+      }
+
+      const result = await pool.query(`
+        UPDATE site_settings
+        SET
+          live_enabled = $1,
+          breaking_text = $2,
+          image_download = $3,
+          video_download = $4,
+          image_view = $5
+        WHERE id = 1
+        RETURNING *
+      `, [
+        live_enabled,
+        breaking_text.trim(),
+        image_download,
+        video_download,
+        image_view
+      ]);
+
+      res.json({
+        success: true,
+        settings: result.rows[0]
+      });
+
+    } catch (error) {
+      console.error("Update settings error:", error);
+
+      res.status(500).json({
+        error: "Unable to save settings"
+      });
+    }
+  }
+);
+
+// =====================================
+// RECORD VISITOR
+// =====================================
+
+app.post("/api/analytics/visit", async (req, res) => {
+  try {
+    // Kada admin ya shiga, kada a ƙirga ziyararsa.
+    if (req.session.adminId) {
+      return res.json({
+        success: true,
+        ignored: true
+      });
+    }
+
+    const visitorId = getVisitorId(req, res);
+    const newsId = req.body.newsId || null;
+
+    if (newsId !== null) {
+      const id = Number(newsId);
+
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+          error: "Invalid news ID"
+        });
+      }
+
+      const article = await pool.query(
+        "SELECT id FROM news WHERE id = $1",
+        [id]
+      );
+
+      if (!article.rows.length) {
+        return res.status(404).json({
+          error: "News not found"
+        });
+      }
+
+      await pool.query(`
+        INSERT INTO analytics_events
+          (visitor_id, news_id)
+        VALUES ($1, $2)
+        ON CONFLICT DO NOTHING
+      `, [visitorId, id]);
+
+    } else {
+      await pool.query(`
+        INSERT INTO analytics_events
+          (visitor_id, news_id)
+        VALUES ($1, NULL)
+        ON CONFLICT DO NOTHING
+      `, [visitorId]);
+    }
+
+    res.json({
+      success: true
+    });
+
+  } catch (error) {
+    console.error("Analytics tracking error:", error);
+
+    res.status(500).json({
+      error: "Unable to record visit"
+    });
+  }
+});
+
+// =====================================
+// ADMIN ANALYTICS DASHBOARD API
+// =====================================
+
+app.get(
+  "/api/admin/analytics",
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const totals = await pool.query(`
+        SELECT
+          COUNT(DISTINCT visitor_id) AS total_visitors,
+
+          COUNT(DISTINCT visitor_id)
+            FILTER (
+              WHERE viewed_on = CURRENT_DATE
+            ) AS today_visitors,
+
+          COUNT(DISTINCT visitor_id)
+            FILTER (
+              WHERE viewed_on >= CURRENT_DATE - 6
+            ) AS weekly_visitors,
+
+          COUNT(DISTINCT visitor_id)
+            FILTER (
+              WHERE viewed_on >= CURRENT_DATE - 29
+            ) AS monthly_visitors
+
+        FROM analytics_events
+      `);
+
+      const popular = await pool.query(`
+        SELECT
+          n.id,
+          n.title,
+          COUNT(a.id) AS views
+
+        FROM analytics_events a
+
+        JOIN news n ON n.id = a.news_id
+
+        GROUP BY n.id, n.title
+
+        ORDER BY views DESC
+
+        LIMIT 10
+      `);
+
+      res.set("Cache-Control", "no-store");
+
+      res.json({
+        success: true,
+        visitors: totals.rows[0],
+        popular_news: popular.rows
+      });
+
+    } catch (error) {
+      console.error("Analytics dashboard error:", error);
+
+      res.status(500).json({
+        error: "Unable to load analytics"
+      });
+    }
+  }
+);
+
+// =====================================
+// SECURE MEDIA UPLOAD
+// =====================================
+
+app.post(
+  "/api/admin/upload",
+  requireAdmin,
+
+  upload.fields([
+    { name: "topMedia", maxCount: 5 },
+    { name: "middleMedia", maxCount: 5 }
+  ]),
+
+  async (req, res) => {
+    try {
+      const topFiles = req.files?.topMedia || [];
+      const middleFiles = req.files?.middleMedia || [];
+
+      if (!topFiles.length && !middleFiles.length) {
+        return res.status(400).json({
+          error: "Choose at least one media file"
+        });
+      }
+
+      const media = [];
+
+      for (const file of topFiles) {
+        const result = await uploadToCloudinary(file);
+
+        media.push({
+          position: "top",
+          media_url: result.url,
+          media_type: result.type
+        });
+      }
+
+      for (const file of middleFiles) {
+        const result = await uploadToCloudinary(file);
+
+        media.push({
+          position: "middle",
+          media_url: result.url,
+          media_type: result.type
+        });
+      }
+
+      res.json({
+        success: true,
+        media
+      });
+
+    } catch (error) {
+      console.error("UPLOAD ERROR:", error);
+
+      res.status(500).json({
+        error: error.message || "Media upload failed"
+      });
+    }
+  }
+);
+
+// =====================================
+// GET ALL NEWS
+// =====================================
+
+app.get("/api/news", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        n.*,
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'id', m.id,
+                'media_url', m.media_url,
+                'media_type', m.media_type,
+                'position', m.position,
+                'description', m.description
+              )
+              ORDER BY m.id
+            )
+            FROM news_media m
+            WHERE m.news_id = n.id
+          ),
+          '[]'::json
+        ) AS media
+      FROM news n
+      ORDER BY n.created_at DESC
+    `);
+
+    res.json(result.rows);
+
+  } catch (error) {
+    console.error("Get news error:", error);
+
+    res.status(500).json({
+      error: "Unable to load news"
+    });
+  }
+});
+
+// =====================================
+// GET ONE NEWS
+// =====================================
+
+app.get("/api/news/:id", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM news WHERE id = $1",
+      [req.params.id]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({
+        error: "News not found"
+      });
+    }
+
+    const media = await pool.query(
+      `SELECT *
+       FROM news_media
+       WHERE news_id = $1
+       ORDER BY id`,
+      [req.params.id]
+    );
+
+    res.json({
+      ...result.rows[0],
+      media: media.rows
+    });
+
+  } catch (error) {
+    console.error("Get one news error:", error);
+
+    res.status(500).json({
+      error: "Server error"
+    });
+  }
+});
+
+// =====================================
+// PUBLISH NEWS
+// =====================================
+
+app.post("/api/news", requireAdmin, async (req, res) => {
+  const client = await pool.connect();
+  let transactionStarted = false;
+
+  try {
+    const {
+      title,
+      summary,
+      content,
+      category,
+      media_url,
+      media_type,
+      media
+    } = req.body;
+
+    if (!title || !content) {
+      return res.status(400).json({
+        error: "Title and content are required"
+      });
+    }
+
+    const mediaItems = Array.isArray(media) ? media : [];
+
+    if (mediaItems.length > 10) {
+      return res.status(400).json({
+        error: "Maximum of ten media files allowed"
+      });
+    }
+
+    let topCount = 0;
+    let middleCount = 0;
+
+    for (const item of mediaItems) {
+      if (
+        !item.media_url ||
+        !["image", "video"].includes(item.media_type) ||
+        !["top", "middle"].includes(item.position)
+      ) {
+        return res.status(400).json({
+          error: "Invalid media information"
+        });
+      }
+
+      if (item.position === "top") topCount++;
+      if (item.position === "middle") middleCount++;
+    }
+
+    if (topCount > 5 || middleCount > 5) {
+      return res.status(400).json({
+        error: "Maximum five media files per section"
+      });
+    }
+
+    await client.query("BEGIN");
+    transactionStarted = true;
+
+    const result = await client.query(
+      `INSERT INTO news
+       (
+         title,
+         summary,
+         content,
+         category,
+         media_url,
+         media_type
+       )
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [
+        title,
+        summary || null,
+        content,
+        category || null,
+        media_url || null,
+        media_type || null
+      ]
+    );
+
+    const newsId = result.rows[0].id;
+
+    for (const item of mediaItems) {
+      await client.query(
+        `INSERT INTO news_media
+         (
+           news_id,
+           media_url,
+           media_type,
+           position,
+           description
+         )
+         VALUES ($1, $2, $3, $4, $5)`,
+        [
+          newsId,
+          item.media_url,
+          item.media_type,
+          item.position,
+          item.description || null
+        ]
+      );
+    }
+
+    await client.query("COMMIT");
+    transacti
