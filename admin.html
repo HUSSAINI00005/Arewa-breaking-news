@@ -511,25 +511,19 @@ throw new Error(data.error||"Could not load analytics");
 
 // Actual server.js response structure
 
-const visitors=data.visitors||{};
-
 document.getElementById("totalVisitors").textContent=
-visitors.total_visitors??0;
+data.totalVisitors??0;
 
 document.getElementById("todayVisitors").textContent=
-visitors.today_visitors??0;
+data.todayVisitors??0;
 
 document.getElementById("weeklyVisitors").textContent=
-visitors.weekly_visitors??0;
+data.weeklyVisitors??0;
 
 document.getElementById("monthlyVisitors").textContent=
-visitors.monthly_visitors??0;
+data.monthlyVisitors??0;
 
-// MOST READ NEWS
-
-popular.innerHTML="";
-
-const articles=data.popular_news||[];
+const articles=data.topNews||[];
 
 if(!articles.length){
 
