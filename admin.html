@@ -1,45 +1,116 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard | Arewa Breaking News</title><style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | Arewa Breaking News</title>
+
+<style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f2f2;color:#222}
+body{margin:0;font-family:Arial;background:#f2f2f2;color:#222}
 header{background:#b80000;color:white;padding:18px;text-align:center}
-.container{max-width:850px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #ddd}
+.container{max-width:850px;margin:20px auto;padding:12px}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #ddd}
 h2{color:#b80000}
 input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccc;border-radius:5px;font-size:16px}
-button{background:#b80000;color:white;border:0;padding:12px 18px;border-radius:5px;cursor:pointer}
-button:disabled{opacity:.6}
+button{background:#b80000;color:white;border:0;padding:12px 17px;border-radius:5px;cursor:pointer}
+button:disabled{opacity:.5}
 .hidden{display:none}
-.news-item{border-bottom:1px solid #ddd;padding:12px 0}
 .logout{background:#333}
-.preview{width:100%;max-height:250px;object-fit:contain;margin:10px 0;border-radius:8px}
+.secondary{background:#222;margin-bottom:10px}
 .message{padding:10px;background:#f5f5f5;margin-top:10px}
-.upload-section{border:1px solid #ddd;padding:15px;border-radius:8px;margin:15px 0}
-.media-card{border:1px solid #ddd;padding:12px;margin:12px 0;border-radius:8px}
-.media-card textarea{margin-bottom:5px}
-.remove-button{background:#555;margin-bottom:10px}
-</style></head><body><header>
+.upload-section,.media-card{border:1px solid #ddd;padding:14px;border-radius:8px;margin:12px 0}
+.preview{width:100%;max-height:220px;object-fit:contain}
+.remove-button{background:#555}
+.news-item{border-bottom:1px solid #ddd;padding:12px 0}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eee}
+.setting-row label{font-weight:bold}
+.switch{width:23px;height:23px}
+.status-good{color:green;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<header>
 <h1>AREWA BREAKING NEWS</h1>
 <p>Administrator Dashboard</p>
-</header><div class="container"><div class="card" id="loginBox">
-<h2>Admin Login</h2><form id="loginForm">
+</header>
+
+<div class="container">
+
+<div class="card" id="loginBox">
+<h2>Admin Login</h2>
+
+<form id="loginForm">
 <label>Username</label>
-<input id="username" required><label>Password</label>
+<input id="username" required>
+
+<label>Password</label>
 <input id="password" type="password" required>
 
 <button type="submit">Login</button>
+</form>
 
-</form><p id="loginMessage"></p>
-</div><div id="dashboard" class="hidden"><div class="card">
-<h2>Publish News</h2><form id="newsForm"><label>News Headline</label>
-<input id="title" required placeholder="Enter news headline">
+<p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Dashboard Navigation</h2>
+<button class="secondary" onclick="window.open('/','_blank')">
+VIEW PUBLIC WEBSITE
+</button>
+<button class="logout" id="logoutButton">Logout</button>
+</div>
+
+<!-- SITE SETTINGS -->
+
+<div class="card">
+<h2>Website Settings</h2>
+
+<label>Breaking News Text</label>
+<textarea id="breakingText" rows="3"
+maxlength="180"></textarea>
+
+<div class="setting-row">
+<label>LIVE Signal</label>
+<input class="switch" type="checkbox" id="liveEnabled">
+</div>
+
+<div class="setting-row">
+<label>Allow Image Download</label>
+<input class="switch" type="checkbox" id="imageDownload">
+</div>
+
+<div class="setting-row">
+<label>Allow Video Download</label>
+<input class="switch" type="checkbox" id="videoDownload">
+</div>
+
+<div class="setting-row">
+<label>Show Images on Website</label>
+<input class="switch" type="checkbox" id="imageView">
+</div>
+
+<br>
+<button id="saveSettings">SAVE SETTINGS</button>
+<p id="settingsMessage" class="message"></p>
+</div>
+
+<!-- PUBLISH NEWS -->
+
+<div class="card">
+<h2>Publish News</h2>
+
+<form id="newsForm">
+
+<label>News Headline</label>
+<input id="title" required>
 
 <label>Category</label>
 <select id="category">
-
 <option>Breaking News</option>
 <option>Politics</option>
 <option>Education</option>
@@ -47,407 +118,535 @@ button:disabled{opacity:.6}
 <option>Business</option>
 <option>Technology</option>
 <option>Entertainment</option>
-</select><label>Short Description</label>
+</select>
 
-<textarea id="summary" rows="3"></textarea><div class="upload-section">
+<label>Short Description</label>
+<textarea id="summary" rows="3"></textarea>
+
+<div class="upload-section">
 <h3>Top Media</h3>
-<p>Choose up to 5 images or videos.</p><input id="topMedia" type="file" multiple
+<p>Choose up to 5 images or videos.</p>
+<input id="topMedia" type="file" multiple
 accept="image/*,video/mp4,video/webm,video/quicktime">
-
 <div id="topPreview"></div>
-</div><div class="upload-section">
+</div>
+
+<div class="upload-section">
 <h3>Middle Media</h3>
-<p>Choose up to 5 images or videos.</p><input id="middleMedia" type="file" multiple
+<p>Choose up to 5 images or videos.</p>
+<input id="middleMedia" type="file" multiple
 accept="image/*,video/mp4,video/webm,video/quicktime">
-
 <div id="middlePreview"></div>
-</div><label>Full News Content</label>
+</div>
 
-<textarea id="content" rows="8" required
-placeholder="Write the complete news here"></textarea><button type="submit" id="publishButton">
+<label>Full News Content</label>
+<textarea id="content" rows="8" required></textarea>
+
+<button type="submit" id="publishButton">
 Upload and Publish News
-</button></form><p id="publishMessage" class="message"></p>
-</div><div class="card">
+</button>
+
+</form>
+
+<p id="publishMessage" class="message"></p>
+</div>
+
+<!-- PUBLISHED NEWS -->
+
+<div class="card">
 <h2>Published News</h2>
 <div id="newsList">Loading news...</div>
-</div><button class="logout" id="logoutButton">Logout</button>
+</div>
 
 </div>
-</div><script>
+</div>
 
-const loginBox=document.getElementById('loginBox');
-const dashboard=document.getElementById('dashboard');
-const loginMessage=document.getElementById('loginMessage');
-const publishMessage=document.getElementById('publishMessage');
+<script>
+
+const loginBox=document.getElementById("loginBox");
+const dashboard=document.getElementById("dashboard");
 
 const selectedMedia={
- top:[],
- middle:[]
+top:[],
+middle:[]
 };
+
+// =====================================
+// LOGIN CHECK
+// =====================================
+
+async function checkLogin(){
+
+try{
+const response=await fetch("/api/admin/me",{
+credentials:"same-origin"
+});
+
+const data=await response.json();
+
+if(data.authenticated){
+loginBox.classList.add("hidden");
+dashboard.classList.remove("hidden");
+
+loadNews();
+loadSettings();
+}
+
+}catch(error){
+document.getElementById("loginMessage").textContent=
+"Connection error.";
+}
+
+}
+
+// =====================================
+// LOGIN
+// =====================================
+
+document.getElementById("loginForm")
+.addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+const message=document.getElementById("loginMessage");
+message.textContent="Checking login...";
+
+try{
+
+const response=await fetch("/api/admin/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+credentials:"same-origin",
+body:JSON.stringify({
+username:document.getElementById("username").value,
+password:document.getElementById("password").value
+})
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.message||"Login failed");
+}
+
+await checkLogin();
+
+}catch(error){
+message.textContent=error.message;
+}
+
+});
+
+// =====================================
+// LOAD SETTINGS
+// =====================================
+
+async function loadSettings(){
+
+const message=document.getElementById("settingsMessage");
+
+try{
+
+const response=await fetch("/api/admin/settings",{
+credentials:"same-origin",
+cache:"no-store"
+});
+
+if(!response.ok){
+throw new Error("Could not load settings");
+}
+
+const data=await response.json();
+
+document.getElementById("liveEnabled").checked=
+data.live_enabled===true;
+
+document.getElementById("breakingText").value=
+data.breaking_text||"";
+
+document.getElementById("imageDownload").checked=
+data.image_download===true;
+
+document.getElementById("videoDownload").checked=
+data.video_download===true;
+
+document.getElementById("imageView").checked=
+data.image_view===true;
+
+message.textContent="Settings loaded.";
+
+}catch(error){
+message.textContent=error.message;
+}
+
+}
+
+// =====================================
+// SAVE SETTINGS
+// =====================================
+
+document.getElementById("saveSettings")
+.addEventListener("click",async()=>{
+
+const button=document.getElementById("saveSettings");
+const message=document.getElementById("settingsMessage");
+
+button.disabled=true;
+message.textContent="Saving settings...";
+
+try{
+
+const settings={
+live_enabled:document.getElementById("liveEnabled").checked,
+breaking_text:document.getElementById("breakingText").value,
+image_download:document.getElementById("imageDownload").checked,
+video_download:document.getElementById("videoDownload").checked,
+image_view:document.getElementById("imageView").checked
+};
+
+const response=await fetch("/api/admin/settings",{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+credentials:"same-origin",
+body:JSON.stringify(settings)
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error||"Could not save settings");
+}
+
+message.textContent="Settings saved successfully!";
+
+}catch(error){
+message.textContent=error.message;
+}finally{
+button.disabled=false;
+}
+
+});
+
+// =====================================
+// MEDIA PREVIEW
+// =====================================
 
 function createPreview(file,prefix,index){
 
- const card=document.createElement('div');
- card.className='media-card';
+const card=document.createElement("div");
+card.className="media-card";
 
- const title=document.createElement('strong');
- title.textContent=file.name;
- card.appendChild(title);
+const title=document.createElement("p");
+title.textContent=file.name;
+card.appendChild(title);
 
- const url=URL.createObjectURL(file);
+const url=URL.createObjectURL(file);
 
- if(file.type.startsWith('image/')){
-  const img=document.createElement('img');
-  img.src=url;
-  img.className='preview';
-  card.appendChild(img);
- }else if(file.type.startsWith('video/')){
-  const video=document.createElement('video');
-  video.src=url;
-  video.controls=true;
-  video.playsInline=true;
-  video.className='preview';
-  card.appendChild(video);
- }else{
-  URL.revokeObjectURL(url);
-  throw new Error('Unsupported file type');
- }
+if(file.type.startsWith("image/")){
 
- const description=document.createElement('textarea');
- description.rows=2;
- description.placeholder='Write description for this media...';
- description.className='media-description';
- card.appendChild(description);
+const img=document.createElement("img");
+img.src=url;
+img.className="preview";
+card.appendChild(img);
 
- const remove=document.createElement('button');
- remove.type='button';
- remove.textContent='Remove';
- remove.className='remove-button';
+}else if(file.type.startsWith("video/")){
 
- remove.addEventListener('click',()=>{
-  URL.revokeObjectURL(url);
-  selectedMedia[prefix].splice(index,1);
-  renderPreviews(prefix);
- });
+const video=document.createElement("video");
+video.src=url;
+video.controls=true;
+video.className="preview";
+card.appendChild(video);
 
- card.appendChild(remove);
+}
 
- return card;
+const description=document.createElement("textarea");
+description.placeholder="Media description...";
+description.className="media-description";
+card.appendChild(description);
+
+const remove=document.createElement("button");
+remove.type="button";
+remove.textContent="Remove";
+remove.className="remove-button";
+
+remove.onclick=()=>{
+URL.revokeObjectURL(url);
+selectedMedia[prefix].splice(index,1);
+renderPreviews(prefix);
+};
+
+card.appendChild(remove);
+
+return card;
+
 }
 
 function renderPreviews(prefix){
 
- const container=document.getElementById(
-  prefix==='top'?'topPreview':'middlePreview'
- );
+const container=document.getElementById(
+prefix==="top"?"topPreview":"middlePreview"
+);
 
- container.innerHTML='';
+container.innerHTML="";
 
- selectedMedia[prefix].forEach((file,index)=>{
-  container.appendChild(
-   createPreview(file,prefix,index)
-  );
- });
+selectedMedia[prefix].forEach((file,index)=>{
+container.appendChild(createPreview(file,prefix,index));
+});
 
 }
 
 function setupMediaInput(inputId,prefix){
 
- const input=document.getElementById(inputId);
+const input=document.getElementById(inputId);
 
- input.addEventListener('change',()=>{
+input.addEventListener("change",()=>{
 
-  const files=Array.from(input.files);
+const files=Array.from(input.files);
 
-  if(files.length>5){
-   alert('Maximum 5 files allowed in each section.');
-   input.value='';
-   return;
-  }
-
-  selectedMedia[prefix]=files;
-
-  renderPreviews(prefix);
-
- });
-
+if(files.length>5){
+alert("Maximum 5 files allowed.");
+input.value="";
+return;
 }
 
-setupMediaInput('topMedia','top');
-setupMediaInput('middleMedia','middle');
-
-async function checkLogin(){
-
- try{
-  const response=await fetch('/api/admin/me',{
-   credentials:'same-origin'
-  });
-
-  const data=await response.json();
-
-  if(data.authenticated){
-   loginBox.classList.add('hidden');
-   dashboard.classList.remove('hidden');
-   loadNews();
-  }
-
- }catch(error){
-  loginMessage.textContent='Connection error.';
- }
-
-}
-
-document.getElementById('loginForm').addEventListener('submit',async e=>{
-
- e.preventDefault();
-
- loginMessage.textContent='Checking login...';
-
- try{
-
-  const response=await fetch('/api/admin/login',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   credentials:'same-origin',
-   body:JSON.stringify({
-    username:document.getElementById('username').value,
-    password:document.getElementById('password').value
-   })
-  });
-
-  const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.message||'Login failed');
-  }
-
-  await checkLogin();
-
- }catch(error){
-  loginMessage.textContent=error.message;
- }
+selectedMedia[prefix]=files;
+renderPreviews(prefix);
 
 });
 
-document.getElementById('newsForm').addEventListener('submit',async e=>{
+}
 
- e.preventDefault();
+setupMediaInput("topMedia","top");
+setupMediaInput("middleMedia","middle");
 
- const button=document.getElementById('publishButton');
- button.disabled=true;
+// =====================================
+// PUBLISH NEWS
+// =====================================
 
- try{
+document.getElementById("newsForm")
+.addEventListener("submit",async e=>{
 
-  const topFiles=selectedMedia.top;
-  const middleFiles=selectedMedia.middle;
+e.preventDefault();
 
-  if(topFiles.length+middleFiles.length>10){
-   throw new Error('Maximum 10 media files allowed.');
-  }
+const button=document.getElementById("publishButton");
+const message=document.getElementById("publishMessage");
 
-  const descriptions={
-   top:Array.from(
-    document.querySelectorAll('#topPreview .media-description')
-   ).map(el=>el.value),
+button.disabled=true;
 
-   middle:Array.from(
-    document.querySelectorAll('#middlePreview .media-description')
-   ).map(el=>el.value)
-  };
+try{
 
-  let media=[];
+const descriptions={
+top:Array.from(document.querySelectorAll(
+"#topPreview .media-description"
+)).map(el=>el.value),
 
-  if(topFiles.length||middleFiles.length){
+middle:Array.from(document.querySelectorAll(
+"#middlePreview .media-description"
+)).map(el=>el.value)
+};
 
-   publishMessage.textContent='Uploading media...';
+let media=[];
 
-   const formData=new FormData();
+if(selectedMedia.top.length||selectedMedia.middle.length){
 
-   topFiles.forEach(file=>{
-    formData.append('topMedia',file);
-   });
+message.textContent="Uploading media...";
 
-   middleFiles.forEach(file=>{
-    formData.append('middleMedia',file);
-   });
+const formData=new FormData();
 
-   const uploadResponse=await fetch('/api/admin/upload',{
-    method:'POST',
-    credentials:'same-origin',
-    body:formData
-   });
+selectedMedia.top.forEach(file=>
+formData.append("topMedia",file)
+);
 
-   const uploadData=await uploadResponse.json();
+selectedMedia.middle.forEach(file=>
+formData.append("middleMedia",file)
+);
 
-   if(!uploadResponse.ok){
-    throw new Error(uploadData.error||'Media upload failed');
-   }
+const uploadResponse=await fetch("/api/admin/upload",{
+method:"POST",
+credentials:"same-origin",
+body:formData
+});
 
-   media=uploadData.media||[];
+const uploadData=await uploadResponse.json();
 
-   if(!Array.isArray(media)){
-    throw new Error('Invalid upload response');
-   }
+if(!uploadResponse.ok){
+throw new Error(uploadData.error||"Upload failed");
+}
 
-   let topIndex=0;
-   let middleIndex=0;
+media=uploadData.media||[];
 
-   media.forEach(item=>{
+let topIndex=0;
+let middleIndex=0;
 
-    if(item.position==='top'){
-     item.description=descriptions.top[topIndex]||'';
-     topIndex++;
-    }
+media.forEach(item=>{
 
-    if(item.position==='middle'){
-     item.description=descriptions.middle[middleIndex]||'';
-     middleIndex++;
-    }
+if(item.position==="top"){
+item.description=descriptions.top[topIndex++]||"";
+}
 
-   });
-
-  }
-
-  publishMessage.textContent='Publishing news...';
-
-  const topItem=media.find(item=>item.position==='top');
-
-  const response=await fetch('/api/news',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   credentials:'same-origin',
-   body:JSON.stringify({
-
-    title:document.getElementById('title').value,
-    category:document.getElementById('category').value,
-    summary:document.getElementById('summary').value,
-    content:document.getElementById('content').value,
-
-    media,
-
-    media_url:topItem?.media_url||null,
-    media_type:topItem?.media_type||null
-
-   })
-  });
-
-  const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.error||'Could not publish news');
-  }
-
-  publishMessage.textContent='News published successfully!';
-
-  e.target.reset();
-
-  selectedMedia.top=[];
-  selectedMedia.middle=[];
-
-  document.getElementById('topPreview').innerHTML='';
-  document.getElementById('middlePreview').innerHTML='';
-
-  loadNews();
-
- }catch(error){
-
-  publishMessage.textContent=error.message;
-
- }finally{
-
-  button.disabled=false;
-
- }
+if(item.position==="middle"){
+item.description=descriptions.middle[middleIndex++]||"";
+}
 
 });
+
+}
+
+message.textContent="Publishing news...";
+
+const topItem=media.find(item=>item.position==="top");
+
+const response=await fetch("/api/news",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+credentials:"same-origin",
+
+body:JSON.stringify({
+
+title:document.getElementById("title").value,
+category:document.getElementById("category").value,
+summary:document.getElementById("summary").value,
+content:document.getElementById("content").value,
+
+media,
+
+media_url:topItem?.media_url||null,
+media_type:topItem?.media_type||null
+
+})
+
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error||"Could not publish news");
+}
+
+message.textContent="News published successfully!";
+
+e.target.reset();
+
+selectedMedia.top=[];
+selectedMedia.middle=[];
+
+document.getElementById("topPreview").innerHTML="";
+document.getElementById("middlePreview").innerHTML="";
+
+loadNews();
+
+}catch(error){
+
+message.textContent=error.message;
+
+}finally{
+
+button.disabled=false;
+
+}
+
+});
+
+// =====================================
+// LOAD NEWS
+// =====================================
 
 async function loadNews(){
 
- const list=document.getElementById('newsList');
+const list=document.getElementById("newsList");
 
- try{
+try{
 
-  const response=await fetch('/api/news');
-  const news=await response.json();
+const response=await fetch("/api/news");
+const news=await response.json();
 
-  if(!response.ok){
-   throw new Error('Could not load news');
-  }
+if(!response.ok){
+throw new Error("Could not load news");
+}
 
-  list.innerHTML='';
+list.innerHTML="";
 
-  if(!news.length){
-   list.textContent='No news published yet.';
-   return;
-  }
+if(!news.length){
+list.textContent="No news published yet.";
+return;
+}
 
-  news.forEach(item=>{
+news.forEach(item=>{
 
-   const div=document.createElement('div');
-   div.className='news-item';
+const div=document.createElement("div");
+div.className="news-item";
 
-   const heading=document.createElement('strong');
-   heading.textContent=item.title;
+const heading=document.createElement("strong");
+heading.textContent=item.title;
 
-   const category=document.createElement('p');
-   category.textContent=item.category||'News';
+const category=document.createElement("p");
+category.textContent=item.category||"News";
 
-   const button=document.createElement('button');
-   button.textContent='Delete';
+const button=document.createElement("button");
+button.textContent="Delete";
 
-   button.addEventListener('click',()=>{
-    deleteNews(item.id);
-   });
+button.onclick=()=>deleteNews(item.id);
 
-   div.append(heading,category,button);
-   list.appendChild(div);
+div.append(heading,category,button);
+list.appendChild(div);
 
-  });
+});
 
- }catch(error){
-
-  list.textContent='Could not load news.';
-
- }
+}catch(error){
+list.textContent="Could not load news.";
+}
 
 }
+
+// =====================================
+// DELETE NEWS
+// =====================================
 
 async function deleteNews(id){
 
- if(!confirm('Delete this news?'))return;
+if(!confirm("Delete this news?"))return;
 
- try{
+try{
 
-  const response=await fetch('/api/news/'+encodeURIComponent(id),{
-   method:'DELETE',
-   credentials:'same-origin'
-  });
+const response=await fetch(
+"/api/news/"+encodeURIComponent(id),
+{
+method:"DELETE",
+credentials:"same-origin"
+}
+);
 
-  if(response.ok){
-   loadNews();
-  }else{
-   alert('Could not delete news.');
-  }
+if(response.ok){
+loadNews();
+}else{
+alert("Could not delete news.");
+}
 
- }catch(error){
-  alert('Connection error.');
- }
+}catch(error){
+alert("Connection error.");
+}
 
 }
 
-document.getElementById('logoutButton').addEventListener('click',async()=>{
+// =====================================
+// LOGOUT
+// =====================================
 
- await fetch('/api/admin/logout',{
-  method:'POST',
-  credentials:'same-origin'
- });
+document.getElementById("logoutButton")
+.addEventListener("click",async()=>{
 
- dashboard.classList.add('hidden');
- loginBox.classList.remove('hidden');
+await fetch("/api/admin/logout",{
+method:"POST",
+credentials:"same-origin"
+});
+
+dashboard.classList.add("hidden");
+loginBox.classList.remove("hidden");
 
 });
 
 checkLogin();
 
-</script></body>
- </html>
+</script>
+</body>
+</html>
