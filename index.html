@@ -237,6 +237,46 @@ border-radius:7px;
 margin:15px 0
 }
 
+/* ABOUT AND CONTACT */
+
+.about-box,
+.contact-box{
+background:#f5f5f5;
+padding:20px;
+border-radius:8px;
+margin-top:15px;
+line-height:1.7
+}
+
+.contact-box a{
+color:#c90018;
+font-weight:bold;
+text-decoration:none;
+overflow-wrap:anywhere
+}
+
+.whatsapp-btn{
+display:inline-block;
+background:#128C7E;
+color:white!important;
+padding:12px 18px;
+border-radius:6px;
+text-decoration:none;
+font-weight:bold;
+margin-top:5px
+}
+
+.email-btn{
+display:inline-block;
+background:#c90018;
+color:white!important;
+padding:12px 18px;
+border-radius:6px;
+text-decoration:none;
+font-weight:bold;
+margin-top:5px
+}
+
 footer{
 background:#111;
 color:white;
@@ -247,7 +287,8 @@ margin-top:30px
 
 footer a{
 color:white;
-margin:8px
+margin:8px;
+display:inline-block
 }
 
 @media(max-width:420px){
@@ -272,6 +313,7 @@ height:95px
 <a href="/">Home</a>
 <a href="#news">Latest News</a>
 <a href="#about">About</a>
+<a href="#contact">Contact Us</a>
 <a href="/privacy.html">Privacy</a>
 </nav>
 
@@ -312,9 +354,13 @@ placeholder="🔍 Search news / Neman labarai..."
 <div class="status">Loading latest news...</div>
 </div>
 
+<!-- ABOUT US -->
+
 <section id="about">
 
 <h2 class="top-title">About Us</h2>
+
+<div class="about-box">
 
 <p>
 AREWA BREAKING NEWS is a digital news platform sharing news,
@@ -322,6 +368,63 @@ information and updates from Northern Nigeria, Nigeria and
 around the world.
 </p>
 
+<p>
+Our goal is to provide readers with useful news, accurate
+information and important updates.
+</p>
+
+<p>
+<strong>Email:</strong><br>
+<a href="mailto:hussainiasalamkg7@gmail.com">
+hussainiasalamkg7@gmail.com
+</a>
+</p>
+
+<p>
+<strong>WhatsApp:</strong><br>
+<a href="https://wa.me/2347051133858"
+target="_blank" rel="noopener">
++234 705 113 3858
+</a>
+</p>
+
+</div>
+</section>
+
+<!-- CONTACT US -->
+
+<section id="contact">
+
+<h2 class="top-title">Contact Us</h2>
+
+<div class="contact-box">
+
+<p>
+Do you have news tips, enquiries, corrections or suggestions?
+Contact AREWA BREAKING NEWS through the details below.
+</p>
+
+<p><strong>Email Address:</strong></p>
+
+<a class="email-btn"
+href="mailto:hussainiasalamkg7@gmail.com">
+✉ Send Us an Email
+</a>
+
+<p><strong>WhatsApp:</strong></p>
+
+<a class="whatsapp-btn"
+href="https://wa.me/2347051133858"
+target="_blank"
+rel="noopener">
+Contact Us on WhatsApp
+</a>
+
+<p>
+WhatsApp Number: +234 705 113 3858
+</p>
+
+</div>
 </section>
 
 </main>
@@ -334,8 +437,14 @@ around the world.
 
 <p>© 2026 AREWA BREAKING NEWS</p>
 
+<a href="/">Home</a>
+<a href="#about">About Us</a>
+<a href="#contact">Contact Us</a>
 <a href="/privacy.html">Privacy Policy</a>
-<a href="/about.html">About Us</a>
+
+<p>
+Email: hussainiasalamkg7@gmail.com
+</p>
 
 </footer>
 
@@ -417,13 +526,9 @@ function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
 
 "&":"&amp;",
-
 "<":"&lt;",
-
 ">":"&gt;",
-
 '"':"&quot;",
-
 "'":"&#39;"
 
 }[c]));
@@ -731,8 +836,6 @@ detail.classList.add("open");
 
 card.style.display="none";
 
-// TRACK THIS NEWS ARTICLE
-
 const article=visibleNews[index];
 
 if(article&&article.id){
@@ -809,8 +912,6 @@ currentFilter.toLowerCase()
 )&&text.includes(term);
 
 });
-
-// Keep indexes matched with visible news
 
 visibleNews=filtered;
 
@@ -1034,11 +1135,7 @@ showNews();
 
 async function startWebsite(){
 
-// Count homepage visit
-
 trackVisit();
-
-// Load settings and news
 
 await loadSettings();
 
