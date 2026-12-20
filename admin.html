@@ -511,19 +511,23 @@ throw new Error(data.error||"Could not load analytics");
 
 // Actual server.js response structure
 
+const visitors=data.visitors||{};
+
 document.getElementById("totalVisitors").textContent=
-data.totalVisitors??0;
+visitors.total_visitors??0;
 
 document.getElementById("todayVisitors").textContent=
-data.todayVisitors??0;
+visitors.today_visitors??0;
 
 document.getElementById("weeklyVisitors").textContent=
-data.weeklyVisitors??0;
+visitors.weekly_visitors??0;
 
 document.getElementById("monthlyVisitors").textContent=
-data.monthlyVisitors??0;
+visitors.monthly_visitors??0;
 
-const articles=data.topNews||[];
+const articles=data.popular_news||[];
+
+popular.innerHTML="";
 
 if(!articles.length){
 
@@ -539,13 +543,11 @@ row.className="news-item";
 
 const title=document.createElement("strong");
 
-title.textContent=
-(index+1)+". "+(item.title||"Untitled");
+title.textContent=(index+1)+". "+(item.title||"Untitled");
 
 const views=document.createElement("p");
 
-views.textContent=
-"Views: "+(item.views??0);
+views.textContent="Views: "+(item.views??0);
 
 row.append(title,views);
 
@@ -555,8 +557,9 @@ popular.appendChild(row);
 
 }
 
-message.textContent=
-"Analytics loaded successfully.";
+message.textContent="Analytics loaded successfully.";
+
+
 
 }catch(error){
 
