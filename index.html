@@ -237,6 +237,46 @@ border-radius:7px;
 margin:15px 0
 }
 
+/* PUSH NOTIFICATIONS */
+
+.notification-box{
+background:#fff3f3;
+border:1px solid #c90018;
+border-radius:8px;
+padding:16px;
+margin:15px 0;
+text-align:center
+}
+
+.notification-box p{
+margin:0 0 12px;
+font-size:14px;
+line-height:1.6
+}
+
+.notification-btn{
+background:#c90018;
+color:white;
+border:0;
+padding:12px 18px;
+border-radius:6px;
+font-weight:bold;
+font-size:14px;
+cursor:pointer
+}
+
+.notification-btn:disabled{
+background:#777;
+cursor:not-allowed
+}
+
+#notificationStatus{
+font-size:13px;
+margin-top:10px;
+color:#333;
+line-height:1.5
+}
+
 /* ABOUT AND CONTACT */
 
 .about-box,
@@ -301,851 +341,474 @@ height:95px
 }
 </style>
 </head>
-
-<body>
+  <body>
 
 <header>
-<h1>AREWA BREAKING NEWS</h1>
-<p>Your Trusted Source for Latest News</p>
+  <div class="header-content">
+    <h1>AREWA BREAKING NEWS</h1>
+    <p>Latest news from Nigeria and around the world</p>
+  </div>
 </header>
 
 <nav>
-<a href="/">Home</a>
-<a href="#news">Latest News</a>
-<a href="#about">About</a>
-<a href="#contact">Contact Us</a>
-<a href="/privacy.html">Privacy</a>
+  <a href="#home">Home</a>
+  <a href="#news">News</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
 </nav>
 
-<div class="live-label" id="liveLabel">
-<span class="live-dot"></span> LIVE NOW
+<div class="breaking-bar">
+  <span class="live-indicator">● LIVE</span>
+  <strong>BREAKING NEWS:</strong>
+  <span id="breakingText">Stay informed with the latest updates.</span>
 </div>
 
-<div class="breaking" id="breakingText">
-🔴 BREAKING NEWS: Stay informed with the latest updates.
-</div>
+<main class="container" id="home">
 
-<main class="container">
+  <section class="notification-box">
+    <h2>🔔 Get Breaking News Alerts</h2>
+    <p>Enable notifications to receive important news updates.</p>
+    <button id="enableNotifications" type="button">
+      Enable Notifications
+    </button>
+    <p id="notificationStatus" aria-live="polite">
+      Notifications are not enabled.
+    </p>
+  </section>
 
-<h2 class="top-title" id="news">
-Latest News | Sabbin Labarai
-</h2>
+  <section id="news">
+    <h2 class="section-title">Latest News</h2>
 
-<input
-class="search"
-id="search"
-placeholder="🔍 Search news / Neman labarai..."
->
+    <div class="search-box">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search news..."
+        aria-label="Search news"
+      >
+    </div>
 
-<div class="categories">
+    <div id="categories" class="categories">
+      <button class="category-btn active" data-category="All">All</button>
+      <button class="category-btn" data-category="Politics">Politics</button>
+      <button class="category-btn" data-category="Sports">Sports</button>
+      <button class="category-btn" data-category="Business">Business</button>
+      <button class="category-btn" data-category="Technology">Technology</button>
+      <button class="category-btn" data-category="Education">Education</button>
+      <button class="category-btn" data-category="Entertainment">Entertainment</button>
+    </div>
 
-<button class="active" data-category="All">All</button>
-<button data-category="Breaking News">Breaking News</button>
-<button data-category="Politics">Politics</button>
-<button data-category="Sports">Sports</button>
-<button data-category="Education">Education</button>
-<button data-category="Technology">Technology</button>
-<button data-category="Business">Business</button>
-<button data-category="Entertainment">Entertainment</button>
+    <div id="newsList" class="news-grid">
+      <p>Loading latest news...</p>
+    </div>
+  </section>
 
-</div>
+  <section id="about">
+    <h2 class="section-title">About Us</h2>
+    <p>
+      Arewa Breaking News provides the latest news and updates from Nigeria
+      and around the world. Our aim is to keep readers informed with
+      timely and reliable information.
+    </p>
+  </section>
 
-<div id="newsList">
-<div class="status">Loading latest news...</div>
-</div>
-
-<!-- ABOUT US -->
-
-<section id="about">
-
-<h2 class="top-title">About Us</h2>
-
-<div class="about-box">
-
-<p>
-AREWA BREAKING NEWS is a digital news platform sharing news,
-information and updates from Northern Nigeria, Nigeria and
-around the world.
-</p>
-
-<p>
-Our goal is to provide readers with useful news, accurate
-information and important updates.
-</p>
-
-<p>
-<strong>Email:</strong><br>
-<a href="mailto:hussainiasalamkg7@gmail.com">
-hussainiasalamkg7@gmail.com
-</a>
-</p>
-
-<p>
-<strong>WhatsApp:</strong><br>
-<a href="https://wa.me/2347051133858"
-target="_blank" rel="noopener">
-+234 705 113 3858
-</a>
-</p>
-
-</div>
-</section>
-
-<!-- CONTACT US -->
-
-<section id="contact">
-
-<h2 class="top-title">Contact Us</h2>
-
-<div class="contact-box">
-
-<p>
-Do you have news tips, enquiries, corrections or suggestions?
-Contact AREWA BREAKING NEWS through the details below.
-</p>
-
-<p><strong>Email Address:</strong></p>
-
-<a class="email-btn"
-href="mailto:hussainiasalamkg7@gmail.com">
-✉ Send Us an Email
-</a>
-
-<p><strong>WhatsApp:</strong></p>
-
-<a class="whatsapp-btn"
-href="https://wa.me/2347051133858"
-target="_blank"
-rel="noopener">
-Contact Us on WhatsApp
-</a>
-
-<p>
-WhatsApp Number: +234 705 113 3858
-</p>
-
-</div>
-</section>
+  <section id="contact">
+    <h2 class="section-title">Contact Us</h2>
+    <p>Email: hussainiasalamkg7@gmail.com</p>
+    <p>WhatsApp: +234 705 113 3858</p>
+  </section>
 
 </main>
-
 <footer>
-
-<h3>AREWA BREAKING NEWS</h3>
-
-<p>Accurate News. Trusted Information.</p>
-
-<p>© 2026 AREWA BREAKING NEWS</p>
-
-<a href="/">Home</a>
-<a href="#about">About Us</a>
-<a href="#contact">Contact Us</a>
-<a href="/privacy.html">Privacy Policy</a>
-
-<p>
-Email: hussainiasalamkg7@gmail.com
-</p>
-
+  <p>&copy; 2026 AREWA BREAKING NEWS. All Rights Reserved.</p>
 </footer>
 
+<div id="articleModal" class="modal">
+  <div class="modal-content">
+    <button class="close-modal" onclick="closeArticle()" aria-label="Close">
+      &times;
+    </button>
+    <div id="articleContent"></div>
+  </div>
+</div>
+
 <script>
+"use strict";
 
-// =====================================
-// MAIN VARIABLES
-// =====================================
+const API = window.location.origin;
 
-let news=[];
+let allNews = [];
+let currentCategory = "All";
+let currentSearch = "";
 
-let visibleNews=[];
+const newsList = document.getElementById("newsList");
+const searchInput = document.getElementById("searchInput");
+const articleModal = document.getElementById("articleModal");
+const articleContent = document.getElementById("articleContent");
 
-let currentFilter="All";
+async function trackVisit(newsId = null) {
+  try {
+    await fetch(`${API}/api/analytics/visit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newsId ? { newsId } : {})
+    });
+  } catch (error) {
+    console.error("Analytics error:", error);
+  }
+}
 
-let settings={
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
 
-live_enabled:false,
+function safeMediaUrl(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url, window.location.origin);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return "";
+    }
+    return parsed.href;
+  } catch (error) {
+    return "";
+  }
+}
 
-breaking_text:
-"🔴 BREAKING NEWS: Stay informed with the latest updates.",
+function getMedia(news) {
+  if (Array.isArray(news.media)) return news.media;
+  if (Array.isArray(news.news_media)) return news.news_media;
 
-image_download:false,
+  const media = [];
 
-video_download:false,
+  if (news.image_url) {
+    media.push({
+      media_url: news.image_url,
+      media_type: "image",
+      position: "top"
+    });
+  }
 
-image_view:true
+  if (news.media_url) {
+    media.push({
+      media_url: news.media_url,
+      media_type: news.media_type || "image",
+      position: "middle"
+    });
+  }
 
-};
+  return media;
+}
+  function mediaHTML(media) {
+  const url = safeMediaUrl(media.media_url || media.url);
+  if (!url) return "";
 
-const list=document.getElementById("newsList");
+  const type = String(media.media_type || "").toLowerCase();
+  const description = escapeHTML(media.description || "");
 
-const search=document.getElementById("search");
+  if (type.includes("video")) {
+    return `
+      <div class="article-media">
+        <video controls playsinline preload="metadata">
+          <source src="${url}">
+          Your browser does not support video.
+        </video>
+        ${description ? `<p>${description}</p>` : ""}
+      </div>
+    `;
+  }
 
+  return `
+    <div class="article-media">
+      <img src="${url}" alt="${description || "News image"}" loading="lazy">
+      ${description ? `<p>${description}</p>` : ""}
+    </div>
+  `;
+}
 
-// =====================================
-// VISITOR ANALYTICS TRACKING
-// =====================================
+function getThumbnail(news) {
+  const media = getMedia(news);
+  const image = media.find(item =>
+    !String(item.media_type || "").toLowerCase().includes("video")
+  );
 
-async function trackVisit(newsId=null){
+  return image
+    ? safeMediaUrl(image.media_url || image.url)
+    : "";
+}
 
-try{
+function fullArticle(news) {
+  const media = getMedia(news);
 
-const payload=newsId
-?{newsId:newsId}
-:{};
+  return `
+    <h2>${escapeHTML(news.title)}</h2>
+    <p class="article-category">${escapeHTML(news.category || "News")}</p>
+    <p class="article-date">
+      ${news.created_at
+        ? escapeHTML(new Date(news.created_at).toLocaleString())
+        : ""}
+    </p>
 
-await fetch("/api/analytics/visit",{
+    ${escapeHTML(news.summary || "") ?
+      `<p class="article-summary">${escapeHTML(news.summary)}</p>` : ""}
 
-method:"POST",
+    ${media.map(mediaHTML).join("")}
 
-headers:{
-"Content-Type":"application/json"
-},
+    <div class="article-text">
+      ${escapeHTML(news.content || "").replace(/\n/g, "<br>")}
+    </div>
+  `;
+}
 
-credentials:"same-origin",
+function openArticle(id) {
+  const news = allNews.find(item => String(item.id) === String(id));
+  if (!news) return;
 
-keepalive:true,
+  articleContent.innerHTML = fullArticle(news);
+  articleModal.style.display = "block";
+  document.body.style.overflow = "hidden";
 
-body:JSON.stringify(payload)
+  trackVisit(id);
+}
 
+function closeArticle() {
+  articleModal.style.display = "none";
+  articleContent.innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+function showNews() {
+  if (!newsList) return;
+
+  const filtered = allNews.filter(news => {
+    const categoryMatch =
+      currentCategory === "All" ||
+      String(news.category || "").toLowerCase() ===
+      currentCategory.toLowerCase();
+
+    const searchText = [
+      news.title,
+      news.summary,
+      news.content,
+      news.category
+    ].join(" ").toLowerCase();
+
+    const searchMatch = searchText.includes(currentSearch.toLowerCase());
+
+    return categoryMatch && searchMatch;
+  });
+
+  if (!filtered.length) {
+    newsList.innerHTML = "<p>No news found.</p>";
+    return;
+  }
+
+  newsList.innerHTML = filtered.map(news => {
+    const thumbnail = getThumbnail(news);
+
+    return `
+      <article class="news-card" onclick="openArticle('${escapeHTML(news.id)}')">
+        ${thumbnail
+          ? `<img src="${thumbnail}" alt="${escapeHTML(news.title)}" loading="lazy">`
+          : ""}
+        <div class="news-card-content">
+          <span class="news-category">
+            ${escapeHTML(news.category || "News")}
+          </span>
+          <h3>${escapeHTML(news.title)}</h3>
+          <p>${escapeHTML(news.summary || "")}</p>
+          <button type="button">Read More</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+async function loadSettings() {
+  try {
+    const response = await fetch(`${API}/api/settings`);
+    if (!response.ok) return;
+
+    const settings = await response.json();
+
+    const breakingText = document.getElementById("breakingText");
+    if (breakingText && settings.breaking_text) {
+      breakingText.textContent = settings.breaking_text;
+    }
+
+    const breakingBar = document.querySelector(".breaking-bar");
+    if (breakingBar && settings.live_enabled === false) {
+      breakingBar.style.display = "none";
+    }
+  } catch (error) {
+    console.error("Settings error:", error);
+  }
+}
+
+async function loadNews() {
+  try {
+    newsList.innerHTML = "<p>Loading latest news...</p>";
+
+    const response = await fetch(`${API}/api/news`);
+    if (!response.ok) {
+      throw new Error("Unable to load news.");
+    }
+
+    const data = await response.json();
+
+    allNews = Array.isArray(data)
+      ? data
+      : Array.isArray(data.news)
+        ? data.news
+        : [];
+
+    showNews();
+  } catch (error) {
+    console.error("News loading error:", error);
+    newsList.innerHTML = "<p>Unable to load news. Please refresh the page.</p>";
+  }
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", function () {
+    currentSearch = this.value.trim();
+    showNews();
+  });
+}
+
+document.querySelectorAll(".category-btn").forEach(button => {
+  button.addEventListener("click", function () {
+    document.querySelectorAll(".category-btn").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    this.classList.add("active");
+    currentCategory = this.dataset.category || "All";
+    showNews();
+  });
 });
 
-}catch(error){
-
-console.log("Visitor tracking unavailable.");
-
-}
-
-}
-
-
-// =====================================
-// ESCAPE HTML
-// =====================================
-
-function escapeHTML(value){
-
-return String(value??"").replace(/[&<>"']/g,c=>({
-
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-
-}[c]));
-
-}
-
-
-// =====================================
-// SAFE MEDIA URL
-// =====================================
-
-function safeMediaUrl(value){
-
-try{
-
-const url=new URL(value,window.location.origin);
-
-if(
-url.protocol==="https:"||
-url.protocol==="http:"
-){
-
-return escapeHTML(url.href);
-
-}
-
-}catch(e){}
-
-return "";
-
-}
-
-
-// =====================================
-// GET MEDIA
-// =====================================
-
-function getMedia(item){
-
-if(
-Array.isArray(item.media)&&
-item.media.length
-){
-
-return item.media;
-
-}
-
-if(item.media_url||item.image_url){
-
-return [{
-
-media_url:item.media_url||item.image_url,
-
-media_type:item.media_type||
-(item.image_url?"image":""),
-
-position:"top",
-
-description:""
-
-}];
-
-}
-
-return [];
-
-}
-
-
-// =====================================
-// MEDIA HTML
-// =====================================
-
-function mediaHTML(media){
-
-const url=safeMediaUrl(
-media.media_url||media.url
-);
-
-if(!url)return "";
-
-const type=String(
-media.media_type||media.type||"image"
-).toLowerCase();
-
-const isVideo=type==="video";
-
-let element=isVideo
-
-?`<video controls playsinline preload="metadata">
-<source src="${url}">
-</video>`
-
-:`<img
-src="${url}"
-alt="News image"
-loading="lazy"
-onerror="this.style.display='none'"
->`;
-
-let downloadButton="";
-
-if(
-(isVideo&&settings.video_download)||
-(!isVideo&&settings.image_download)
-){
-
-downloadButton=`
-
-<br>
-
-<a
-class="download-btn"
-href="${url}"
-download
->
-⬇ Download ${isVideo?"Video":"Image"}
-</a>
-
-`;
-
-}
-
-return `
-
-<div class="article-media">
-
-${element}
-
-${media.description
-?`<p class="media-description">${escapeHTML(media.description)}</p>`
-:""}
-
-${downloadButton}
-
-</div>
-
-`;
-
-}
-
-
-// =====================================
-// GET THUMBNAIL
-// =====================================
-
-function getThumbnail(item){
-
-if(!settings.image_view)return "";
-
-const media=getMedia(item);
-
-const first=
-media.find(m=>m.position==="top")||media[0];
-
-if(!first)return "";
-
-const url=safeMediaUrl(
-first.media_url||first.url
-);
-
-if(!url)return "";
-
-const type=String(
-first.media_type||first.type||"image"
-).toLowerCase();
-
-return type==="video"
-
-?`<video
-class="news-thumb"
-muted
-playsinline
-preload="metadata"
->
-<source src="${url}">
-</video>`
-
-:`<img
-class="news-thumb"
-src="${url}"
-alt=""
-loading="lazy"
->`;
-
-}
-
-
-// =====================================
-// FULL ARTICLE
-// =====================================
-
-function fullArticle(item,index){
-
-const allMedia=getMedia(item);
-
-const visibleMedia=
-settings.image_view?allMedia:[];
-
-const top=visibleMedia.filter(
-m=>m.position==="top"
-);
-
-const middle=visibleMedia.filter(
-m=>m.position==="middle"
-);
-
-const paragraphs=String(item.content||"")
-
-.split(/\n\s*\n/)
-
-.map(p=>p.trim())
-
-.filter(Boolean);
-
-const middleIndex=
-Math.ceil(paragraphs.length/2);
-
-let content=paragraphs.map((p,i)=>{
-
-let html=`<p>${escapeHTML(p)}</p>`;
-
-if(i+1===middleIndex){
-
-html+=middle.map(mediaHTML).join("");
-
-}
-
-return html;
-
-}).join("");
-
-if(!paragraphs.length){
-
-content=middle.map(mediaHTML).join("");
-
-}
-
-const date=item.created_at
-?new Date(item.created_at).toLocaleString()
-:"";
-
-return `
-
-<div class="article-detail" id="detail-${index}">
-
-<button
-class="back-btn"
-onclick="closeArticle(${index})"
->
-← Back to News
-</button>
-
-<div class="news-meta">
-
-${escapeHTML(item.category||"General")}
-
-|
-
-${escapeHTML(date)}
-
-</div>
-
-<h2>${escapeHTML(item.title||"")}</h2>
-
-${item.summary
-?`<p><strong>${escapeHTML(item.summary)}</strong></p>`
-:""}
-
-${top.map(mediaHTML).join("")}
-
-${content}
-
-</div>
-
-`;
-
-}
-
-
-// =====================================
-// OPEN ARTICLE
-// =====================================
-
-function openArticle(index){
-
-document.querySelectorAll(".article-detail")
-
-.forEach(el=>{
-el.classList.remove("open");
+window.addEventListener("click", function (event) {
+  if (event.target === articleModal) {
+    closeArticle();
+  }
 });
+  function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
 
-const detail=document.getElementById(
-"detail-"+index
-);
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
 
-const card=document.getElementById(
-"card-"+index
-);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
 
-if(!detail||!card)return;
-
-detail.classList.add("open");
-
-card.style.display="none";
-
-const article=visibleNews[index];
-
-if(article&&article.id){
-
-trackVisit(article.id);
-
+  return outputArray;
 }
 
-window.scrollTo({
+async function enablePushNotifications() {
+  const button = document.getElementById("enableNotifications");
+  const status = document.getElementById("notificationStatus");
 
-top:0,
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      throw new Error("Your browser does not support push notifications.");
+    }
 
-behavior:"smooth"
+    if (!("Notification" in window)) {
+      throw new Error("Notifications are not supported by this browser.");
+    }
 
-});
+    if (status) status.textContent = "Preparing notifications...";
 
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error("Notification permission was not granted.");
+    }
+
+    const registration = await navigator.serviceWorker.register(
+      "/service-worker.js"
+    );
+
+    const keyResponse = await fetch(`${API}/api/push/public-key`);
+
+    if (!keyResponse.ok) {
+      throw new Error("Push notification service is not available.");
+    }
+
+    const keyData = await keyResponse.json();
+
+    if (!keyData.enabled || !keyData.publicKey) {
+      throw new Error("Push notifications are not configured.");
+    }
+
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+      });
+    }
+
+    const saveResponse = await fetch(`${API}/api/push/subscribe`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        subscription: subscription
+      })
+    });
+
+    if (!saveResponse.ok) {
+      throw new Error("Unable to save notification subscription.");
+    }
+
+    if (status) {
+      status.textContent = "Notifications enabled successfully!";
+    }
+
+    if (button) {
+      button.textContent = "Notifications Enabled";
+      button.disabled = true;
+    }
+
+  } catch (error) {
+    console.error("Push notification error:", error);
+
+    if (status) {
+      status.textContent = error.message || "Unable to enable notifications.";
+    }
+  }
 }
 
+const notificationButton = document.getElementById("enableNotifications");
 
-// =====================================
-// CLOSE ARTICLE
-// =====================================
-
-function closeArticle(index){
-
-const detail=document.getElementById(
-"detail-"+index
-);
-
-const card=document.getElementById(
-"card-"+index
-);
-
-if(detail)detail.classList.remove("open");
-
-if(card)card.style.display="flex";
-
+if (notificationButton) {
+  notificationButton.addEventListener("click", enablePushNotifications);
 }
 
-
-// =====================================
-// SHOW NEWS
-// =====================================
-
-function showNews(){
-
-const term=search.value.toLowerCase();
-
-const filtered=news.filter(item=>{
-
-const category=item.category||"General";
-
-const text=[
-
-item.title,
-
-item.summary,
-
-item.content,
-
-...getMedia(item).map(
-m=>m.description||""
-)
-
-].join(" ").toLowerCase();
-
-return (
-
-currentFilter==="All"||
-
-category.toLowerCase()===
-currentFilter.toLowerCase()
-
-)&&text.includes(term);
-
-});
-
-visibleNews=filtered;
-
-if(!filtered.length){
-
-list.innerHTML=
-
-'<div class="status">No news found. Za a saka labarai nan.</div>';
-
-return;
-
-}
-
-list.innerHTML=filtered.map((item,index)=>{
-
-const date=item.created_at
-
-?new Date(item.created_at).toLocaleDateString()
-
-:"";
-
-const media=getThumbnail(item);
-
-return `
-
-<div
-id="card-${index}"
-class="news-card"
->
-
-<div class="news-info">
-
-<div class="news-meta">
-
-${escapeHTML(item.category||"General")}
-
-·
-
-${escapeHTML(date)}
-
-</div>
-
-<h3 class="news-title">
-
-${escapeHTML(item.title||"Untitled News")}
-
-</h3>
-
-${item.summary
-?`<p class="news-summary">${escapeHTML(item.summary)}</p>`
-:""}
-
-<button
-class="read-btn"
-onclick="openArticle(${index})"
->
-READ FULL NEWS
-</button>
-
-</div>
-
-${media}
-
-</div>
-
-${fullArticle(item,index)}
-
-`;
-
-}).join("");
-
-}
-
-
-// =====================================
-// LOAD WEBSITE SETTINGS
-// =====================================
-
-async function loadSettings(){
-
-try{
-
-const response=await fetch(
-"/api/site-settings",
-{
-cache:"no-store"
-}
-);
-
-if(!response.ok){
-
-throw new Error("Settings unavailable");
-
-}
-
-const data=await response.json();
-
-settings={
-
-...settings,
-
-...data
-
-};
-
-document.getElementById(
-"liveLabel"
-).classList.toggle(
-
-"active",
-
-settings.live_enabled===true
-
-);
-
-document.getElementById(
-"breakingText"
-).textContent=
-
-settings.breaking_text||
-
-"🔴 BREAKING NEWS: Stay informed with the latest updates.";
-
-}catch(error){
-
-console.log(
-"Using default website settings."
-);
-
-}
-
-}
-
-
-// =====================================
-// LOAD NEWS
-// =====================================
-
-async function loadNews(){
-
-list.innerHTML=
-
-'<div class="status">Loading latest news...</div>';
-
-try{
-
-const response=await fetch(
-"/api/news",
-{
-cache:"no-store"
-}
-);
-
-if(!response.ok){
-
-throw new Error("Unable to load news");
-
-}
-
-const data=await response.json();
-
-news=Array.isArray(data)?data:[];
-
-showNews();
-
-}catch(error){
-
-console.error(error);
-
-list.innerHTML=
-
-'<div class="status">Unable to load news. Please refresh the page.</div>';
-
-}
-
-}
-
-
-// =====================================
-// SEARCH NEWS
-// =====================================
-
-search.addEventListener(
-"input",
-showNews
-);
-
-
-// =====================================
-// CATEGORY FILTER
-// =====================================
-
-document.querySelectorAll(
-"[data-category]"
-).forEach(button=>{
-
-button.addEventListener("click",()=>{
-
-document.querySelectorAll(
-"[data-category]"
-).forEach(b=>{
-
-b.classList.remove("active");
-
-});
-
-button.classList.add("active");
-
-currentFilter=button.dataset.category;
-
-showNews();
-
-});
-
-});
-
-
-// =====================================
-// START WEBSITE
-// =====================================
-
-async function startWebsite(){
-
-trackVisit();
-
-await loadSettings();
-
-await loadNews();
-
+async function startWebsite() {
+  trackVisit();
+  await loadSettings();
+  await loadNews();
 }
 
 startWebsite();
 
 </script>
-
 </body>
 </html>
