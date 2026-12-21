@@ -429,6 +429,55 @@ app.get("/api/admin/push-stats", requireAdmin, async (req, res) => {
     res.status(500).json({ success: false });
   }
 });
+// SEND PUSH NOTIFICATIONS
+async function sendNewsPush(news) {
+  if (!pushEnabled) {
+    return {
+      sent: 0,
+      failed: 0,
+      skipped: true
+    };
+  }
+
+  const result = await pool.query(
+    "SELECT id, subscription FROM push_subscriptions"
+  );
+
+  let sent = 0;
+  let failed = 0;
+
+  for (const row of result.rows) {
+    try {
+      await webpush.sendNotification(
+        row.subscription,
+        JSON.stringify({
+          title: "AREWA BREAKING NEWS",
+          body: news.title,
+          url: "/"
+        })
+      );
+
+      sent++;
+    } catch (error) {
+      failed++;
+
+      if (error.statusCode === 404 || error.statusCode === 410) {
+        await pool.query(
+          "DELETE FROM push_subscriptions WHERE id = $1",
+          [row.id]
+        );
+      }
+
+      console.error("Push delivery error:", error.message);
+    }
+  }
+
+  return {
+    sent,
+    failed,
+    skipped: false
+  };
+}
 // =====================================
 // HEALTH CHECK
 // =====================================
