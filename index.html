@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c90018">
+<meta name="description" content="AREWA BREAKING NEWS - Latest news from Nigeria and around the world.">
+<title>AREWA BREAKING NEWS</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#fff;
+color:#171717
+}
+
+header{
+background:#c90018;
+color:white;
+padding:17px 15px
+}
+
+header h1{margin:0;font-size:23px}
+header p{margin:5px 0 0;font-size:12px}
+
+nav{
+display:flex;
+gap:22px;
+overflow-x:auto;
+background:#111;
+padding:14px
+}
+
+nav a{
+color:white;
+text-decoration:none;
+font-size:14px;
+font-weight:bold;
+white-space:nowrap
+}
+
+.breaking{
+background:#c90018;
+color:white;
+padding:12px;
+font-weight:bold;
+font-size:14px;
+overflow:hidden
+}
+
+.live-label{
+display:none;
+background:#111;
+color:white;
+padding:10px 12px;
+font-weight:bold
+}
+
+.live-label.active{display:block}
+
+.live-dot{
+display:inline-block;
+width:10px;
+height:10px;
+background:red;
+border-radius:50%;
+margin-right:7px;
+animation:blink 1s infinite
+}
+
+@keyframes blink{
+50%{opacity:.15}
+}
+
+.container{
+max-width:950px;
+margin:auto;
+padding:14px
+}
+
+.top-title{
+font-size:21px;
+border-left:5px solid #c90018;
+padding-left:10px
+}
+
+.search{
+width:100%;
+padding:14px;
+border:1px solid #ddd;
+border-radius:8px;
+margin:12px 0;
+font-size:15px
+}
+
+.categories{
+display:flex;
+gap:8px;
+overflow-x:auto;
+padding:8px 0 15px
+}
+
+.categories button{
+border:0;
+background:#eee;
+color:#222;
+padding:10px 15px;
+border-radius:20px;
+white-space:nowrap;
+font-weight:bold
+}
+
+.categories button.active{
+background:#c90018;
+color:white
+}
+
+.news-card{
+display:flex;
+gap:13px;
+padding:17px 0;
+border-bottom:1px solid #ddd;
+align-items:flex-start
+}
+
+.news-info{
+flex:1;
+min-width:0
+}
+
+.news-meta{
+font-size:12px;
+color:#777;
+margin-bottom:9px
+}
+
+.news-title{
+font-size:18px;
+line-height:1.4;
+font-weight:bold;
+margin:0 0 8px;
+color:#171717
+}
+
+.news-summary{
+font-size:14px;
+color:#555;
+line-height:1.5;
+margin:0 0 10px
+}
+
+.news-thumb{
+width:115px;
+height:105px;
+object-fit:cover;
+border-radius:7px;
+background:#eee;
+flex-shrink:0
+}
+
+.read-btn{
+background:#c90018;
+color:white;
+border:0;
+border-radius:5px;
+padding:9px 13px;
+font-weight:bold;
+font-size:12px
+}
+
+.article-detail{
+display:none;
+background:#fff;
+padding:16px 0;
+border-bottom:1px solid #ddd
+}
+
+.article-detail.open{display:block}
+
+.article-detail h2{
+font-size:23px;
+line-height:1.4;
+color:#c90018
+}
+
+.article-detail p{
+font-size:16px;
+line-height:1.8;
+white-space:pre-wrap
+}
+
+.article-media{margin:16px 0}
+
+.article-media img,
+.article-media video{
+width:100%;
+max-height:430px;
+object-fit:contain;
+background:#111;
+border-radius:7px
+}
+
+.media-description{
+font-size:13px!important;
+color:#666;
+margin-top:7px
+}
+
+.download-btn{
+display:inline-block;
+background:#111;
+color:white;
+padding:9px 13px;
+border-radius:5px;
+text-decoration:none;
+font-size:12px;
+margin-top:7px
+}
+
+.back-btn{
+background:#111;
+color:white;
+border:0;
+padding:11px 16px;
+border-radius:5px;
+margin-bottom:12px
+}
+
+.status{
+text-align:center;
+padding:25px;
+background:#f5f5f5;
+border-radius:7px;
+margin:15px 0
+}
+
+/* ABOUT AND CONTACT */
+
+.about-box,
+.contact-box{
+background:#f5f5f5;
+padding:20px;
+border-radius:8px;
+margin-top:15px;
+line-height:1.7
+}
+
+.contact-box a{
+color:#c90018;
+font-weight:bold;
+text-decoration:none;
+overflow-wrap:anywhere
+}
+
+.whatsapp-btn{
+display:inline-block;
+background:#128C7E;
+color:white!important;
+padding:12px 18px;
+border-radius:6px;
+text-decoration:none;
+font-weight:bold;
+margin-top:5px
+}
+
+.email-btn{
+display:inline-block;
+background:#c90018;
+color:white!important;
+padding:12px 18px;
+border-radius:6px;
+text-decoration:none;
+font-weight:bold;
+margin-top:5px
+}
+
+footer{
+background:#111;
+color:white;
+text-align:center;
+padding:25px;
+margin-top:30px
+}
+
+footer a{
+color:white;
+margin:8px;
+display:inline-block
+}
+
+@media(max-width:420px){
+.news-thumb{
+width:100px;
+height:95px
+}
+
+.news-title{font-size:16px}
+}
+
+/* PUSH NOTIFICATIONS */
+.notification-box{
+background:#fff3f3;
+border:1px solid #c90018;
+border-radius:8px;
+padding:18px;
+margin:18px 0;
+text-align:center;
+}
+.notification-box h3{
+color:#c90018;
+margin-top:0;
+}
+.notification-box p{
+font-size:14px;
+line-height:1.6;
+}
+.notification-btn{
+background:#c90018;
+color:white;
+border:0;
+padding:12px 20px;
+border-radius:6px;
+font-weight:bold;
+font-size:14px;
+cursor:pointer;
+}
+.notification-btn:disabled{background:#777;}
+#notificationStatus{font-size:13px;margin-top:10px;}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>AREWA BREAKING NEWS</h1>
+<p>Your Trusted Source for Latest News</p>
+</header>
+
+<nav>
+<a href="/">Home</a>
+<a href="#news">Latest News</a>
+<a href="#about">About</a>
+<a href="#contact">Contact Us</a>
+<a href="/privacy.html">Privacy</a>
+</nav>
+
+<div class="live-label" id="liveLabel">
+<span class="live-dot"></span> LIVE NOW
+</div>
+
+<div class="breaking" id="breakingText">
+🔴 BREAKING NEWS: Stay informed with the latest updates.
+</div>
+
+<main class="container">
+
+<!-- PUSH NOTIFICATIONS -->
+<section class="notification-box">
+<h3>🔔 Breaking News Notifications</h3>
+<p>Enable notifications to receive breaking news and important updates from Arewa Breaking News.</p>
+<button class="notification-btn" id="enableNotifications" type="button">Enable Notifications</button>
+<p id="notificationStatus" aria-live="polite">Notifications are not enabled.</p>
+</section>
+
+
+
+<h2 class="top-title" id="news">
+Latest News | Sabbin Labarai
+</h2>
+
+<input
+class="search"
+id="search"
+placeholder="🔍 Search news / Neman labarai..."
+>
+
+<div class="categories">
+
+<button class="active" data-category="All">All</button>
+<button data-category="Breaking News">Breaking News</button>
+<button data-category="Politics">Politics</button>
+<button data-category="Sports">Sports</button>
+<button data-category="Education">Education</button>
+<button data-category="Technology">Technology</button>
+<button data-category="Business">Business</button>
+<button data-category="Entertainment">Entertainment</button>
+
+</div>
+
+<div id="newsList">
+<div class="status">Loading latest news...</div>
+</div>
+
+<!-- ABOUT US -->
+
+<section id="about">
+
+<h2 class="top-title">About Us</h2>
+
+<div class="about-box">
+
+<p>
+AREWA BREAKING NEWS is a digital news platform sharing news,
+information and updates from Northern Nigeria, Nigeria and
+around the world.
+</p>
+
+<p>
+Our goal is to provide readers with useful news, accurate
+information and important updates.
+</p>
+
+<p>
+<strong>Email:</strong><br>
+<a href="mailto:hussainiasalamkg7@gmail.com">
+hussainiasalamkg7@gmail.com
+</a>
+</p>
+
+<p>
+<strong>WhatsApp:</strong><br>
+<a href="https://wa.me/2347051133858"
+target="_blank" rel="noopener">
++234 705 113 3858
+</a>
+</p>
+
+</div>
+</section>
+
+<!-- CONTACT US -->
+
+<section id="contact">
+
+<h2 class="top-title">Contact Us</h2>
+
+<div class="contact-box">
+
+<p>
+Do you have news tips, enquiries, corrections or suggestions?
+Contact AREWA BREAKING NEWS through the details below.
+</p>
+
+<p><strong>Email Address:</strong></p>
+
+<a class="email-btn"
+href="mailto:hussainiasalamkg7@gmail.com">
+✉ Send Us an Email
+</a>
+
+<p><strong>WhatsApp:</strong></p>
+
+<a class="whatsapp-btn"
+href="https://wa.me/2347051133858"
+target="_blank"
+rel="noopener">
+Contact Us on WhatsApp
+</a>
+
+<p>
+WhatsApp Number: +234 705 113 3858
+</p>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+
+<h3>AREWA BREAKING NEWS</h3>
+
+<p>Accurate News. Trusted Information.</p>
+
+<p>© 2026 AREWA BREAKING NEWS</p>
+
+<a href="/">Home</a>
+<a href="#about">About Us</a>
+<a href="#contact">Contact Us</a>
+<a href="/privacy.html">Privacy Policy</a>
+
+<p>
+Email: hussainiasalamkg7@gmail.com
+</p>
+
+</footer>
+
+<script>
+
+// =====================================
+// MAIN VARIABLES
+// =====================================
+
+let news=[];
+
+let visibleNews=[];
+
+let currentFilter="All";
+
+let settings={
+
+live_enabled:false,
+
+breaking_text:
+"🔴 BREAKING NEWS: Stay informed with the latest updates.",
+
+image_download:false,
+
+video_download:false,
+
+image_view:true
+
+};
+
+const list=document.getElementById("newsList");
+
+const search=document.getElementById("search");
+
+
+// =====================================
+// VISITOR ANALYTICS TRACKING
+// =====================================
+
+async function trackVisit(newsId=null){
+
+try{
+
+const payload=newsId
+?{newsId:newsId}
+:{};
+
+await fetch("/api/analytics/visit",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+credentials:"same-origin",
+
+keepalive:true,
+
+body:JSON.stringify(payload)
+
+});
+
+}catch(error){
+
+console.log("Visitor tracking unavailable.");
+
+}
+
+}
+
+
+// =====================================
+// ESCAPE HTML
+// =====================================
+
+function escapeHTML(value){
+
+return String(value??"").replace(/[&<>"']/g,c=>({
+
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+
+}[c]));
+
+}
+
+
+// =====================================
+// SAFE MEDIA URL
+// =====================================
+
+function safeMediaUrl(value){
+
+try{
+
+const url=new URL(value,window.location.origin);
+
+if(
+url.protocol==="https:"||
+url.protocol==="http:"
+){
+
+return escapeHTML(url.href);
+
+}
+
+}catch(e){}
+
+return "";
+
+}
+
+
+// =====================================
+// GET MEDIA
+// =====================================
+
+function getMedia(item){
+
+if(
+Array.isArray(item.media)&&
+item.media.length
+){
+
+return item.media;
+
+}
+
+if(item.media_url||item.image_url){
+
+return [{
+
+media_url:item.media_url||item.image_url,
+
+media_type:item.media_type||
+(item.image_url?"image":""),
+
+position:"top",
+
+description:""
+
+}];
+
+}
+
+return [];
+
+}
+
+
+// =====================================
+// MEDIA HTML
+// =====================================
+
+function mediaHTML(media){
+
+const url=safeMediaUrl(
+media.media_url||media.url
+);
+
+if(!url)return "";
+
+const type=String(
+media.media_type||media.type||"image"
+).toLowerCase();
+
+const isVideo=type==="video";
+
+let element=isVideo
+
+?`<video controls playsinline preload="metadata">
+<source src="${url}">
+</video>`
+
+:`<img
+src="${url}"
+alt="News image"
+loading="lazy"
+onerror="this.style.display='none'"
+>`;
+
+let downloadButton="";
+
+if(
+(isVideo&&settings.video_download)||
+(!isVideo&&settings.image_download)
+){
+
+downloadButton=`
+
+<br>
+
+<a
+class="download-btn"
+href="${url}"
+download
+>
+⬇ Download ${isVideo?"Video":"Image"}
+</a>
+
+`;
+
+}
+
+return `
+
+<div class="article-media">
+
+${element}
+
+${media.description
+?`<p class="media-description">${escapeHTML(media.description)}</p>`
+:""}
+
+${downloadButton}
+
+</div>
+
+`;
+
+}
+
+
+// =====================================
+// GET THUMBNAIL
+// =====================================
+
+function getThumbnail(item){
+
+if(!settings.image_view)return "";
+
+const media=getMedia(item);
+
+const first=
+media.find(m=>m.position==="top")||media[0];
+
+if(!first)return "";
+
+const url=safeMediaUrl(
+first.media_url||first.url
+);
+
+if(!url)return "";
+
+const type=String(
+first.media_type||first.type||"image"
+).toLowerCase();
+
+return type==="video"
+
+?`<video
+class="news-thumb"
+muted
+playsinline
+preload="metadata"
+>
+<source src="${url}">
+</video>`
+
+:`<img
+class="news-thumb"
+src="${url}"
+alt=""
+loading="lazy"
+>`;
+
+}
+
+
+// =====================================
+// FULL ARTICLE
+// =====================================
+
+function fullArticle(item,index){
+
+const allMedia=getMedia(item);
+
+const visibleMedia=
+settings.image_view?allMedia:[];
+
+const top=visibleMedia.filter(
+m=>m.position==="top"
+);
+
+const middle=visibleMedia.filter(
+m=>m.position==="middle"
+);
+
+const paragraphs=String(item.content||"")
+
+.split(/\n\s*\n/)
+
+.map(p=>p.trim())
+
+.filter(Boolean);
+
+const middleIndex=
+Math.ceil(paragraphs.length/2);
+
+let content=paragraphs.map((p,i)=>{
+
+let html=`<p>${escapeHTML(p)}</p>`;
+
+if(i+1===middleIndex){
+
+html+=middle.map(mediaHTML).join("");
+
+}
+
+return html;
+
+}).join("");
+
+if(!paragraphs.length){
+
+content=middle.map(mediaHTML).join("");
+
+}
+
+const date=item.created_at
+?new Date(item.created_at).toLocaleString()
+:"";
+
+return `
+
+<div class="article-detail" id="detail-${index}">
+
+<button
+class="back-btn"
+onclick="closeArticle(${index})"
+>
+← Back to News
+</button>
+
+<div class="news-meta">
+
+${escapeHTML(item.category||"General")}
+
+|
+
+${escapeHTML(date)}
+
+</div>
+
+<h2>${escapeHTML(item.title||"")}</h2>
+
+${item.summary
+?`<p><strong>${escapeHTML(item.summary)}</strong></p>`
+:""}
+
+${top.map(mediaHTML).join("")}
+
+${content}
+
+</div>
+
+`;
+
+}
+
+
+// =====================================
+// OPEN ARTICLE
+// =====================================
+
+function openArticle(index){
+
+document.querySelectorAll(".article-detail")
+
+.forEach(el=>{
+el.classList.remove("open");
+});
+
+const detail=document.getElementById(
+"detail-"+index
+);
+
+const card=document.getElementById(
+"card-"+index
+);
+
+if(!detail||!card)return;
+
+detail.classList.add("open");
+
+card.style.display="none";
+
+const article=visibleNews[index];
+
+if(article&&article.id){
+
+trackVisit(article.id);
+
+}
+
+window.scrollTo({
+
+top:0,
+
+behavior:"smooth"
+
+});
+
+}
+
+
+// =====================================
+// CLOSE ARTICLE
+// =====================================
+
+function closeArticle(index){
+
+const detail=document.getElementById(
+"detail-"+index
+);
+
+const card=document.getElementById(
+"card-"+index
+);
+
+if(detail)detail.classList.remove("open");
+
+if(card)card.style.display="flex";
+
+}
+
+
+// =====================================
+// SHOW NEWS
+// =====================================
+
+function showNews(){
+
+const term=search.value.toLowerCase();
+
+const filtered=news.filter(item=>{
+
+const category=item.category||"General";
+
+const text=[
+
+item.title,
+
+item.summary,
+
+item.content,
+
+...getMedia(item).map(
+m=>m.description||""
+)
+
+].join(" ").toLowerCase();
+
+return (
+
+currentFilter==="All"||
+
+category.toLowerCase()===
+currentFilter.toLowerCase()
+
+)&&text.includes(term);
+
+});
+
+visibleNews=filtered;
+
+if(!filtered.length){
+
+list.innerHTML=
+
+'<div class="status">No news found. Za a saka labarai nan.</div>';
+
+return;
+
+}
+
+list.innerHTML=filtered.map((item,index)=>{
+
+const date=item.created_at
+
+?new Date(item.created_at).toLocaleDateString()
+
+:"";
+
+const media=getThumbnail(item);
+
+return `
+
+<div
+id="card-${index}"
+class="news-card"
+>
+
+<div class="news-info">
+
+<div class="news-meta">
+
+${escapeHTML(item.category||"General")}
+
+·
+
+${escapeHTML(date)}
+
+</div>
+
+<h3 class="news-title">
+
+${escapeHTML(item.title||"Untitled News")}
+
+</h3>
+
+${item.summary
+?`<p class="news-summary">${escapeHTML(item.summary)}</p>`
+:""}
+
+<button
+class="read-btn"
+onclick="openArticle(${index})"
+>
+READ FULL NEWS
+</button>
+
+</div>
+
+${media}
+
+</div>
+
+${fullArticle(item,index)}
+
+`;
+
+}).join("");
+
+}
+
+
+// =====================================
+// LOAD WEBSITE SETTINGS
+// =====================================
+
+async function loadSettings(){
+
+try{
+
+const response=await fetch(
+"/api/site-settings",
+{
+cache:"no-store"
+}
+);
+
+if(!response.ok){
+
+throw new Error("Settings unavailable");
+
+}
+
+const data=await response.json();
+
+settings={
+
+...settings,
+
+...data
+
+};
+
+document.getElementById(
+"liveLabel"
+).classList.toggle(
+
+"active",
+
+settings.live_enabled===true
+
+);
+
+document.getElementById(
+"breakingText"
+).textContent=
+
+settings.breaking_text||
+
+"🔴 BREAKING NEWS: Stay informed with the latest updates.";
+
+}catch(error){
+
+console.log(
+"Using default website settings."
+);
+
+}
+
+}
+
+
+// =====================================
+// LOAD NEWS
+// =====================================
+
+async function loadNews(){
+
+list.innerHTML=
+
+'<div class="status">Loading latest news...</div>';
+
+try{
+
+const response=await fetch(
+"/api/news",
+{
+cache:"no-store"
+}
+);
+
+if(!response.ok){
+
+throw new Error("Unable to load news");
+
+}
+
+const data=await response.json();
+
+news=Array.isArray(data)?data:[];
+
+showNews();
+
+}catch(error){
+
+console.error(error);
+
+list.innerHTML=
+
+'<div class="status">Unable to load news. Please refresh the page.</div>';
+
+}
+
+}
+
+
+// =====================================
+// SEARCH NEWS
+// =====================================
+
+search.addEventListener(
+"input",
+showNews
+);
+
+
+// =====================================
+// CATEGORY FILTER
+// =====================================
+
+document.querySelectorAll(
+"[data-category]"
+).forEach(button=>{
+
+button.addEventListener("click",()=>{
+
+document.querySelectorAll(
+"[data-category]"
+).forEach(b=>{
+
+b.classList.remove("active");
+
+});
+
+button.classList.add("active");
+
+currentFilter=button.dataset.category;
+
+showNews();
+
+});
+
+});
+
+
+
+// =====================================
+// PUSH NOTIFICATIONS
+// =====================================
+function urlBase64ToUint8Array(base64String){
+ const padding="=".repeat((4-base64String.length%4)%4);
+ const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+ const raw=window.atob(base64);
+ const output=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+ return output;
+}
+
+async function enablePushNotifications(){
+ const button=document.getElementById("enableNotifications");
+ const status=document.getElementById("notificationStatus");
+ try{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+   throw new Error("Your browser does not support notifications.");
+  }
+  status.textContent="Preparing notifications...";
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error("Notification permission was not granted.");
+  const registration=await navigator.serviceWorker.register("/service-worker.js");
+  const keyResponse=await fetch("/api/push/public-key",{cache:"no-store"});
+  if(!keyResponse.ok)throw new Error("Push notification service is unavailable.");
+  const keyData=await keyResponse.json();
+  if(!keyData.enabled||!keyData.publicKey)throw new Error("Push notifications are not configured.");
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:urlBase64ToUint8Array(keyData.publicKey)
+   });
+  }
+  const saved=await fetch("/api/push/subscribe",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   credentials:"same-origin",
+   body:JSON.stringify({subscription})
+  });
+  if(!saved.ok)throw new Error("Unable to save notification subscription.");
+  status.textContent="Notifications enabled successfully!";
+  button.textContent="Notifications Enabled";
+  button.disabled=true;
+ }catch(error){
+  console.error("Push notification error:",error);
+  status.textContent=error.message||"Unable to enable notifications.";
+ }
+}
+
+const pushButton=document.getElementById("enableNotifications");
+if(pushButton)pushButton.addEventListener("click",enablePushNotifications);
+
+
+// =====================================
+// START WEBSITE
+// =====================================
+
+async function startWebsite(){
+
+trackVisit();
+
+await loadSettings();
+
+await loadNews();
+
+}
+
+startWebsite();
+
+</script>
+
+</body>
+</html>
