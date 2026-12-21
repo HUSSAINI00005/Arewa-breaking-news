@@ -339,7 +339,96 @@ await pool.query(`
 
   console.log("Database setup completed");
 }
+// PUSH NOTIFICATION API
 
+app.get("/api/push/public-key", (req, res) => {
+  if (!pushEnabled) {
+    return res.status(503).json({ enabled: false });
+  }
+
+  res.json({
+    enabled: true,
+    publicKey: vapidPublicKey
+  });
+});
+
+app.post("/api/push/subscribe", async (req, res) => {
+  try {
+    const subscription = req.body.subscription;
+
+    if (
+      !subscription ||
+      !subscription.endpoint ||
+      !subscription.keys ||
+      !subscription.keys.p256dh ||
+      !subscription.keys.auth
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid subscription"
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO push_subscriptions (endpoint, subscription)
+       VALUES ($1, $2)
+       ON CONFLICT (endpoint)
+       DO UPDATE SET subscription = EXCLUDED.subscription`,
+      [subscription.endpoint, JSON.stringify(subscription)]
+    );
+
+    res.json({
+      success: true,
+      message: "Notification subscription saved"
+    });
+
+  } catch (error) {
+    console.error("Push subscription error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Could not save subscription"
+    });
+  }
+});
+
+app.post("/api/push/unsubscribe", async (req, res) => {
+  try {
+    const endpoint = req.body.endpoint;
+
+    if (!endpoint) {
+      return res.status(400).json({ success: false });
+    }
+
+    await pool.query(
+      "DELETE FROM push_subscriptions WHERE endpoint = $1",
+      [endpoint]
+    );
+
+    res.json({ success: true });
+
+  } catch (error) {
+    console.error("Unsubscribe error:", error);
+    res.status(500).json({ success: false });
+  }
+});
+
+app.get("/api/admin/push-stats", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT COUNT(*) AS total FROM push_subscriptions"
+    );
+
+    res.json({
+      success: true,
+      subscribers: Number(result.rows[0].total)
+    });
+
+  } catch (error) {
+    console.error("Push stats error:", error);
+    res.status(500).json({ success: false });
+  }
+});
 // =====================================
 // HEALTH CHECK
 // =====================================
