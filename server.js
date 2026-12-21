@@ -7,6 +7,7 @@ const helmet = require("helmet");
 const cloudinary = require("cloudinary").v2;
 const multer = require("multer");
 const crypto = require("crypto");
+const webpush = require("web-push");
 const path = require("path");
 
 require("dotenv").config();
@@ -291,7 +292,15 @@ async function setupDatabase() {
     analytics_news_unique
     ON analytics_events(visitor_id, news_id, viewed_on)
     WHERE news_id IS NOT NULL
-  `);
+  // PUSH NOTIFICATION SUBSCRIPTIONS
+await pool.query(`
+  CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id SERIAL PRIMARY KEY,
+    endpoint TEXT UNIQUE NOT NULL,
+    subscription JSONB NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`);`);
 
   // CREATE ADMIN IF NOT EXISTS
 
@@ -919,109 +928,4 @@ app.post("/api/news", requireAdmin, async (req, res) => {
     }
 
     await client.query("COMMIT");
-    transactionStarted = false;
-
-    res.status(201).json({
-      success: true,
-      message: "News published successfully",
-      news: result.rows[0]
-    });
-
-  } catch (error) {
-    if (transactionStarted) {
-      await client.query("ROLLBACK");
-    }
-
-    console.error("Publish news error:", error);
-
-    res.status(500).json({
-      error: "Unable to publish news"
-    });
-
-  } finally {
-    client.release();
-  }
-});
-
-// =====================================
-// DELETE NEWS
-// =====================================
-
-app.delete("/api/news/:id", requireAdmin, async (req, res) => {
-  try {
-    const result = await pool.query(
-      "DELETE FROM news WHERE id = $1 RETURNING id",
-      [req.params.id]
-    );
-
-    if (!result.rows.length) {
-      return res.status(404).json({
-        error: "News not found"
-      });
-    }
-
-    res.json({
-      success: true,
-      message: "News deleted successfully"
-    });
-
-  } catch (error) {
-    console.error("Delete news error:", error);
-
-    res.status(500).json({
-      error: "Unable to delete news"
-    });
-  }
-});
-
-// =====================================
-// STATIC WEBSITE FILES
-// =====================================
-
-app.use(express.static(__dirname));
-
-// =====================================
-// ERROR HANDLER
-// =====================================
-
-app.use((error, req, res, next) => {
-  console.error("SERVER ERROR:", error);
-
-  if (error instanceof multer.MulterError) {
-    return res.status(400).json({
-      error: "File upload error: " + error.message
-    });
-  }
-
-  if (error.message === "Unsupported media file") {
-    return res.status(400).json({
-      error: error.message
-    });
-  }
-
-  res.status(500).json({
-    error: "Internal server error"
-  });
-});
-
-// =====================================
-// START SERVER
-// =====================================
-
-async function startServer() {
-  try {
-    await setupDatabase();
-
-    app.listen(PORT, "0.0.0.0", () => {
-      console.log(
-        `Arewa Breaking News running on port ${PORT}`
-      );
-    });
-
-  } catch (error) {
-    console.error("SERVER STARTUP FAILED:", error);
-    process.exit(1);
-  }
-}
-
-startServer();
+    
