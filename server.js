@@ -11,6 +11,20 @@ const webpush = require("web-push");
 const path = require("path");
 
 require("dotenv").config();
+// PUSH NOTIFICATION CONFIGURATION
+const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
+const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
+const vapidSubject = process.env.VAPID_SUBJECT || "mailto:hussainiasalamkg7@gmail.com";
+
+const pushEnabled = Boolean(vapidPublicKey && vapidPrivateKey);
+
+if (pushEnabled) {
+  webpush.setVapidDetails(
+    vapidSubject,
+    vapidPublicKey,
+    vapidPrivateKey
+  );
+}
 
 const app = express();
 const PORT = process.env.PORT || 10000;
