@@ -1027,12 +1027,12 @@ ${item.summary
 ?`<p class="news-summary">${escapeHTML(item.summary)}</p>`
 :""}
 
-<button
+<a
 class="read-btn"
-onclick="openArticle(${index})"
+href="/news/${encodeURIComponent(item.id)}"
 >
 READ FULL NEWS
-</button>
+</a>
 
 </div>
 
