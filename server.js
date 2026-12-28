@@ -1090,7 +1090,137 @@ app.delete("/api/news/:id", requireAdmin, async (req, res) => {
     return res.status(500).json({ error: "Unable to delete news" });
   }
 });
+// =====================================
+// SEO ARTICLE PAGES AND DYNAMIC SITEMAP
+// =====================================
 
+function seoEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// DYNAMIC SITEMAP
+app.get("/sitemap.xml", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id, created_at FROM news ORDER BY created_at DESC"
+    );
+
+    const articles = result.rows.map(item => `
+  <url>
+    <loc>https://arewabreakingnews.name.ng/news/${item.id}</loc>
+    <lastmod>${new Date(item.created_at).toISOString().slice(0,10)}</lastmod>
+  </url>`).join("");
+
+    res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://arewabreakingnews.name.ng/</loc>
+  </url>
+  ${articles}
+</urlset>`);
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Sitemap error");
+  }
+});
+
+// INDIVIDUAL NEWS PAGE
+app.get("/news/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(404).send("News not found");
+    }
+
+    const result = await pool.query(
+      "SELECT * FROM news WHERE id = $1",
+      [id]
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).send("News not found");
+    }
+
+    const article = result.rows[0];
+
+    const mediaResult = await pool.query(
+      "SELECT * FROM news_media WHERE news_id = $1 ORDER BY id",
+      [id]
+    );
+
+    const title = seoEscape(article.title);
+    const summary = seoEscape(article.summary || "");
+    const content = String(article.content || "")
+      .split(/\n\s*\n/)
+      .map(p => `<p>${seoEscape(p).replace(/\n/g, "<br>")}</p>`)
+      .join("");
+
+    const media = mediaResult.rows.map(item => {
+      const url = seoEscape(item.media_url);
+
+      if (!/^https?:\/\//i.test(item.media_url || "")) {
+        return "";
+      }
+
+      if (item.media_type === "video") {
+        return `<video controls playsinline style="max-width:100%">
+          <source src="${url}">
+        </video>`;
+      }
+
+      return `<img src="${url}" alt="${title}" style="max-width:100%">`;
+    }).join("");
+
+    const canonical =
+      `https://arewabreakingnews.name.ng/news/${id}`;
+
+    res.type("html").send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} | AREWA BREAKING NEWS</title>
+<meta name="description" content="${summary}">
+<link rel="canonical" href="${canonical}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${summary}">
+<meta property="og:url" content="${canonical}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9430462674297608" crossorigin="anonymous"></script>
+<style>
+body{font-family:Arial,sans-serif;line-height:1.7;margin:0;color:#222}
+header{background:#c90018;color:white;padding:20px}
+main{max-width:850px;margin:auto;padding:18px}
+img,video{display:block;margin:15px auto}
+h1{line-height:1.4}
+a{color:#c90018}
+</style>
+</head>
+<body>
+<header><a href="/" style="color:white">AREWA BREAKING NEWS</a></header>
+<main>
+<p><a href="/">← Back to Home</a></p>
+<h1>${title}</h1>
+<p><strong>${summary}</strong></p>
+${media}
+<article>${content}</article>
+<p><a href="/">Read more news</a></p>
+</main>
+</body>
+</html>`);
+
+  } catch (error) {
+    console.error("Article page error:", error);
+    res.status(500).send("Unable to load news");
+  }
+});
 // =====================================
 // STATIC WEBSITE FILES
 // =====================================
