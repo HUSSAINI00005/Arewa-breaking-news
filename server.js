@@ -1122,6 +1122,9 @@ app.get("/sitemap.xml", async (req, res) => {
   <url>
     <loc>https://arewabreakingnews.name.ng/</loc>
   </url>
+    <url>
+    <loc>https://arewabreakingnews.name.ng/disclaimer.html</loc>
+  </url>
   ${articles}
 </urlset>`);
 
